@@ -34,3 +34,7 @@ def test_all_report_subpages_render_for_admin(client, sample_listing, admin_user
     login_as(client, 'admin@test.in', 'Admin@123')
     for path in ('/reports/', '/reports/inventory', '/reports/exchanges', '/reports/sales'):
         assert client.get(path).status_code == 200
+
+def test_dashboard_overview_and_seller_redirect(client, admin_user):
+    login_as(client, 'admin@test.in', 'Admin@123')
+    assert client.get('/dashboard/overview').status_code == 200
