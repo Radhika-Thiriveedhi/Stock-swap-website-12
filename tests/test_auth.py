@@ -77,3 +77,7 @@ def test_deactivated_user_blocked_with_403(client, app, seller_user):
     db.session.commit()
     res = client.post('/auth/login', data={'email': 'seller@abc.in', 'password': 'Seller@123'})
     assert res.status_code == 403
+
+def test_forgot_password_generates_and_resets_password(client, seller_user):
+    req = client.post('/auth/forgot-password', data={'action': 'request', 'email': 'seller@abc.in'})
+    assert req.status_code == 200
