@@ -20,3 +20,21 @@ def test_is_safe_redirect_url_blocks_external_and_protocol_relative():
     assert is_safe_redirect_url("//evil.example") is False
     assert is_safe_redirect_url("https://evil.example") is False
     assert is_safe_redirect_url("/foo\\bar") is False
+
+
+def test_login_ignores_external_next_redirect(client, seller_user):
+    res = client.post(
+        "/auth/login?next=//evil.example/phish",
+        data={"email": "seller@abc.in", "password": "Seller@123"},
+        follow_redirects=False,
+    )
+    assert res.status_code in (302, 303)
+    assert "evil.example" not in res.headers["Location"]
+
+
+def test_sanitize_csv_cell_prefixes_dangerous_formulas():
+    assert sanitize_csv_cell("=CMD()") == "'=CMD()"
+    assert sanitize_csv_cell("+1+1") == "'+1+1"
+    assert sanitize_csv_cell("-2+3") == "'-2+3"
+    assert sanitize_csv_cell("@SUM(A1)") == "'@SUM(A1)"
+    assert sanitize_csv_cell("Plain Name") == "Plain Name"
