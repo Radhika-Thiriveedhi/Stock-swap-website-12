@@ -12,3 +12,4 @@
 - Verified `test/listings-api-empty-query` in `tests/test_api_endpoints.py`.
 - Verified `test/exchange-summary-unauthorized-403` in `tests/test_api_endpoints.py`.
 - Verified `test/notifications-api-summary-counts` in `tests/test_api_endpoints.py`.
+- Verified `test/matching-api-json-endpoint` in `tests/test_stock_matching.py`.

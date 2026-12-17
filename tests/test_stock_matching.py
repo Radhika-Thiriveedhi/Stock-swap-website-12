@@ -128,3 +128,8 @@ def test_search_routes_api_and_seeded_pages_render_cleanly(client, seller_user, 
     # 404 page
     assert client.get("/nonexistent-lot-page").status_code == 404
 
+
+def test_search_api_match_returns_json_payload(client, sample_listing):
+    res = client.get('/search/api/match?q=Notebooks&quantity=20')
+    assert res.status_code == 200
+    assert isinstance(res.get_json(), (dict, list))
