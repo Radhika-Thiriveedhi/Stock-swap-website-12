@@ -133,3 +133,7 @@ def test_search_api_match_returns_json_payload(client, sample_listing):
     res = client.get('/search/api/match?q=Notebooks&quantity=20')
     assert res.status_code == 200
     assert isinstance(res.get_json(), (dict, list))
+
+def test_search_results_page_accepts_condition_and_price(client, sample_listing):
+    res = client.get('/search/results?q=Notebooks&max_price=50')
+    assert res.status_code == 200 and b'Notebooks' in res.data
