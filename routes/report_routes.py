@@ -1,14 +1,16 @@
-from flask import Blueprint, render_template, send_file
+from flask import Blueprint, jsonify, render_template, send_file
 from flask_login import current_user, login_required
 
 from models.exchange_request import ExchangeRequest
 from models.inventory import Inventory
 from models.transaction import Transaction
+from models.listing import Listing
 from services.report_service import (
     export_report_csv,
     get_buyer_report_data,
     get_platform_overview_metrics,
     get_seller_report_data,
+    summarize_marketplace_liquidity,
 )
 
 report_bp = Blueprint("report", __name__, url_prefix="/reports")
@@ -83,3 +85,14 @@ def export_csv(report_type: str):
         report_type = "transactions"
     filepath = export_report_csv(report_type, current_user)
     return send_file(filepath, as_attachment=True)
+
+
+
+@report_bp.route("/api/liquidity-summary")
+@login_required
+def api_liquidity_summary():
+    """Return marketplace-wide active lot liquidity totals over JSON."""
+    lots = Listing.query.filter_by(status="active").all()
+    data = summarize_marketplace_liquidity(lots)
+    data["requested_by_role"] = current_user.role
+    return jsonify(data)
