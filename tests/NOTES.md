@@ -28,3 +28,4 @@
 - Verified `test/helpers-truncate-short-strings` in `tests/test_helpers_extended.py`.
 - Verified `test/helpers-currency-none-zero` in `tests/test_helpers_extended.py`.
 - Verified `test/helpers-slugify-clean` in `tests/test_helpers_extended.py`.
+- Verified `test/config-production-profile-flags` in `tests/test_quality_scripts.py`.
