@@ -31,3 +31,4 @@
 - Verified `test/config-production-profile-flags` in `tests/test_quality_scripts.py`.
 - Verified `test/security-redirect-control-chars` in `tests/test_security_hardening.py`.
 - Verified `test/security-csv-cr-prefix` in `tests/test_security_hardening.py`.
+- Verified `test/admin-toggle-user-active` in `tests/test_auth.py`.
