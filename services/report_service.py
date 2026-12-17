@@ -184,3 +184,16 @@ def export_report_csv(report_type: str, user) -> str:
                 )
 
     return filepath
+
+
+
+def classify_fulfillment_tier(completed_units: int, total_units: int) -> str:
+    """Classify inventory sell-through performance into executive tiers."""
+    if not total_units or total_units <= 0:
+        return "Unallocated"
+    pct = (completed_units / total_units) * 100.0
+    if pct >= 70:
+        return "High Velocity"
+    if pct >= 30:
+        return "Steady"
+    return "Early Stage"
