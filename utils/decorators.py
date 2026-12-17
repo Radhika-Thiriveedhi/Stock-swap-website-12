@@ -24,38 +24,28 @@ def role_required(*roles):
     return decorator
 
 
-def business_required(func):
-    """Ensure the authenticated user has registered a business profile before proceeding."""
+def _business_decorator(require_verified: bool):
+    """Build decorator verifying business profile existence and optional admin approval."""
 
-    @wraps(func)
-    def wrapper(*args, **kwargs):
-        if not current_user.is_authenticated:
-            return redirect(url_for("auth.login"))
-        if current_user.is_admin:
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            if not current_user.is_authenticated:
+                return redirect(url_for("auth.login"))
+            if current_user.is_admin:
+                return func(*args, **kwargs)
+            if not current_user.business:
+                flash("Please complete your business profile first to continue.", "warning")
+                return redirect(url_for("business.edit_business"))
+            if require_verified and not current_user.business.is_verified:
+                flash("This action requires an admin-verified business profile.", "warning")
+                return redirect(url_for("business.business_profile"))
             return func(*args, **kwargs)
-        if not current_user.business:
-            flash("Please complete your business profile first to continue.", "warning")
-            return redirect(url_for("business.edit_business"))
-        return func(*args, **kwargs)
 
-    return wrapper
+        return wrapper
+
+    return decorator
 
 
-def verified_business_required(func):
-    """Ensure the authenticated user's business profile has been verified by an admin."""
-
-    @wraps(func)
-    def wrapper(*args, **kwargs):
-        if not current_user.is_authenticated:
-            return redirect(url_for("auth.login"))
-        if current_user.is_admin:
-            return func(*args, **kwargs)
-        if not current_user.business:
-            flash("Please register your business profile first.", "warning")
-            return redirect(url_for("business.edit_business"))
-        if not current_user.business.is_verified:
-            flash("This action requires an admin-verified business profile.", "warning")
-            return redirect(url_for("business.business_profile"))
-        return func(*args, **kwargs)
-
-    return wrapper
+business_required = _business_decorator(require_verified=False)
+verified_business_required = _business_decorator(require_verified=True)
