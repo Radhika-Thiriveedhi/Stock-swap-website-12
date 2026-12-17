@@ -65,3 +65,7 @@ def test_forgot_password_local_reset_flow(client, buyer_user):
     assert reset_resp.status_code == 200
     assert user.check_password("NewPass@2026")
 
+
+def test_invalid_login_returns_401(client, seller_user):
+    res = client.post('/auth/login', data={'email': 'seller@abc.in', 'password': 'WrongPassword'})
+    assert res.status_code == 401
