@@ -49,3 +49,8 @@ def test_add_product_invalid_category_returns_400(client, seller_user):
     login_as(client, 'seller@abc.in', 'Seller@123')
     res = client.post('/products/add', data={'product_name': 'Tape Roll', 'category_id': '999999'})
     assert res.status_code == 400
+
+def test_seller_can_view_own_product_edit_page(client, sample_listing, seller_user):
+    login_as(client, 'seller@abc.in', 'Seller@123')
+    pid = sample_listing.product.id
+    assert client.get(f'/products/{pid}/edit').status_code == 200

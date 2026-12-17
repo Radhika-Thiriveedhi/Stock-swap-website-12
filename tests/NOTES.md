@@ -41,3 +41,4 @@
 - Verified `test/inventory-adjustment-post` in `tests/test_inventory.py`.
 - Verified `test/reports-subpages-render` in `tests/test_templates_render.py`.
 - Verified `test/dashboard-overview-logged-in` in `tests/test_templates_render.py`.
+- Verified `test/product-edit-renders-cleanly` in `tests/test_products.py`.
