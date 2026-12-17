@@ -107,9 +107,8 @@ def adjust_inventory(
     return inventory
 
 
-def get_business_inventory_summary(business_id: int) -> dict:
-    """Aggregate stock quantities across all inventory batches for a seller."""
-    items = Inventory.query.filter_by(business_id=business_id).all()
+def summarize_inventory_items(items: list) -> dict:
+    """Aggregate stock quantities across any pre-queried list of Inventory rows."""
     return {
         "batch_count": len(items),
         "total_units": sum(i.total_quantity for i in items),
@@ -117,3 +116,9 @@ def get_business_inventory_summary(business_id: int) -> dict:
         "reserved_units": sum(i.reserved_quantity for i in items),
         "completed_units": sum(i.completed_quantity for i in items),
     }
+
+
+def get_business_inventory_summary(business_id: int) -> dict:
+    """Aggregate stock quantities across all inventory batches for a seller."""
+    items = Inventory.query.filter_by(business_id=business_id).all()
+    return summarize_inventory_items(items)

@@ -4,7 +4,7 @@ from flask_login import current_user, login_required
 from extensions import db
 from models.inventory import Inventory
 from models.product import Product
-from services.inventory_service import adjust_inventory, create_inventory_batch, get_business_inventory_summary
+from services.inventory_service import adjust_inventory, create_inventory_batch, get_business_inventory_summary, summarize_inventory_items
 from services.listing_service import create_listing
 from utils.decorators import business_required, role_required
 from utils.validators import parse_optional_float, parse_positive_float, parse_positive_int
@@ -19,13 +19,7 @@ inventory_bp = Blueprint("inventory", __name__, url_prefix="/inventory")
 def inventory_list():
     if current_user.is_admin:
         items = Inventory.query.order_by(Inventory.updated_at.desc()).all()
-        summary = {
-            "batch_count": len(items),
-            "total_units": sum(i.total_quantity for i in items),
-            "available_units": sum(i.available_quantity for i in items),
-            "reserved_units": sum(i.reserved_quantity for i in items),
-            "completed_units": sum(i.completed_quantity for i in items),
-        }
+        summary = summarize_inventory_items(items)
     else:
         items = (
             Inventory.query.filter_by(business_id=current_user.business.id)
