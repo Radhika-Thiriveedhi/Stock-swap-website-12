@@ -17,3 +17,17 @@ def test_compute_listing_liquidity_and_bulk_threshold():
     assert liq["lot_value"] == 1200.0
     assert is_bulk_ready_listing(lot, min_lot_value=1000.0) is True
     assert is_bulk_ready_listing(lot, min_lot_value=2000.0) is False
+
+
+
+def test_summarize_marketplace_liquidity_counts_verified_and_units():
+    lots = [
+        SimpleNamespace(status="active", quantity=50, expected_price=10.0, business=SimpleNamespace(is_verified=True)),
+        SimpleNamespace(status="active", quantity=20, expected_price=5.0, business=SimpleNamespace(is_verified=False)),
+        SimpleNamespace(status="sold_out", quantity=0, expected_price=10.0, business=SimpleNamespace(is_verified=True)),
+    ]
+    res = summarize_marketplace_liquidity(lots)
+    assert res["active_lot_count"] == 2
+    assert res["verified_lot_count"] == 1
+    assert res["total_available_units"] == 70
+    assert res["total_open_value"] == 600.0
