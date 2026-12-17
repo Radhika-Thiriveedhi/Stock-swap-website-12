@@ -49,3 +49,20 @@ def test_liquidity_apis_require_auth_and_return_404(client, buyer_user):
     assert client.get("/reports/api/liquidity-summary").status_code == 302
     login_as(client, "buyer@xyz.in", "Buyer@123")
     assert client.get("/listings/api/999999/liquidity").status_code == 404
+
+
+
+def test_phone_and_price_range_validator_edges():
+    assert is_valid_phone_number("+91 98220-01122") is True
+    assert is_valid_phone_number("123") is False
+    assert is_valid_phone_number(None) is False
+    assert is_valid_price_range(10, 50) is True
+    assert is_valid_price_range(100, 20) is False
+    assert is_valid_price_range("abc", 20) is False
+
+
+
+def test_clamp_pagination_limit_boundaries():
+    assert clamp_pagination_limit("500", minimum=1, maximum=100, default=20) == 100
+    assert clamp_pagination_limit("0", minimum=1, maximum=100, default=20) == 1
+    assert clamp_pagination_limit("bad", minimum=1, maximum=100, default=20) == 20
