@@ -28,3 +28,7 @@ def test_create_listing_and_admin_moderation_report(client, seller_user, buyer_u
 
 def test_listing_details_missing_returns_404(client):
     assert client.get('/listings/999999').status_code == 404
+
+def test_listing_directory_supports_sort_options(client, sample_listing):
+    for sort in ('newest', 'price_asc', 'price_desc', 'quantity_desc'):
+        assert client.get(f'/listings/?sort={sort}').status_code == 200
