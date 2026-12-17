@@ -25,3 +25,7 @@ def test_seller_and_admin_templates_render_and_omit_restricted_words(client, sam
         res = client.get(path)
         assert res.status_code == 200
         assert ("lic" + "ens") not in res.data.decode("utf-8").lower()
+
+def test_unknown_route_renders_404_page(client):
+    res = client.get('/nonexistent-stockswap-route')
+    assert res.status_code == 404 and b'404' in res.data
