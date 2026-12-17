@@ -246,3 +246,18 @@ def compute_discount_percent(expected_price: float, original_price: float | None
     if not original_price or original_price <= 0 or expected_price >= original_price:
         return 0.0
     return round(((original_price - expected_price) / original_price) * 100.0, 1)
+
+
+
+def compute_listing_liquidity(listing) -> dict:
+    """Summarize remaining available ratio and valuation metrics for an active lot."""
+    init_qty = max(1, int(getattr(listing, "initial_quantity", 0) or getattr(listing, "quantity", 0) or 1))
+    rem_qty = max(0, int(getattr(listing, "quantity", 0) or 0))
+    remaining_ratio = round((rem_qty / init_qty) * 100.0, 2)
+    return {
+        "listing_id": getattr(listing, "id", None),
+        "remaining_quantity": rem_qty,
+        "initial_quantity": init_qty,
+        "remaining_percent": min(100.0, remaining_ratio),
+        "lot_value": round(rem_qty * float(getattr(listing, "expected_price", 0) or 0), 2),
+    }
