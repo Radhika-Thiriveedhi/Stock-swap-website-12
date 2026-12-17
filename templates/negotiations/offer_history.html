@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Offer Audit History{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <span class="small text-muted mono-num">{{ req.reference_code }}</span>
+    <h2 class="fw-bold mb-0">Negotiation Offer History</h2>
+  </div>
+  <a href="{{ url_for('negotiation.negotiation_room', request_id=req.id) }}" class="btn btn-stone btn-sm">Back to Room</a>
+</div>
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Sender</th>
+          <th>Price / Unit</th>
+          <th>Qty</th>
+          <th>Deal Value</th>
+          <th>Status</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for offer in offers %}
+          <tr>
+            <td class="mono-num">{{ loop.index }}</td>
+            <td class="fw-semibold">{{ offer.sender.business.business_name if offer.sender.business else offer.sender.name }}</td>
+            <td class="mono-num">{{ offer.offered_price|currency }}</td>
+            <td class="mono-num">{{ offer.proposed_quantity or req.requested_quantity }}</td>
+            <td class="mono-num fw-bold">{{ ((offer.proposed_quantity or req.requested_quantity) * offer.offered_price)|currency }}</td>
+            <td><span class="ss-badge ss-badge-{{ offer.status }}">{{ offer.status|title }}</span></td>
+            <td class="small text-muted">{{ offer.created_at|format_datetime }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

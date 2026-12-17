@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}My Surplus Listings{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">My Surplus Listings</h2>
+    <p class="text-muted small mb-0">Manage pricing, pause availability, and monitor active buyer interest.</p>
+  </div>
+  <a href="{{ url_for('listing.create_listing_view') }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-plus-circle me-1"></i>Create Listing</a>
+</div>
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Lot &amp; Product</th>
+          <th>Remaining Qty</th>
+          <th>Ask Price</th>
+          <th>Condition</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lst in listings %}
+          <tr>
+            <td>
+              <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="fw-bold text-dark">{{ lst.product.product_name }}</a>
+              <div class="small text-muted mono-num">{{ lst.listing_code }} · {{ lst.location }}</div>
+            </td>
+            <td class="mono-num fw-semibold">{{ lst.quantity }} / {{ lst.initial_quantity }} {{ lst.product.unit }}</td>
+            <td class="mono-num fw-bold text-pine">{{ lst.expected_price|currency }}</td>
+            <td class="small">{{ lst.condition }}</td>
+            <td><span class="ss-badge ss-badge-{{ lst.status }}">{{ lst.status|replace('_', ' ')|title }}</span></td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('listing.edit_listing', listing_id=lst.id) }}" class="btn btn-sm btn-stone">Edit</a>
+              {% if lst.status in ('active', 'paused') %}
+                <form method="post" action="{{ url_for('listing.toggle_listing_status', listing_id=lst.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Pause' if lst.status == 'active' else 'Resume' }}</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              No listings created yet. <a href="{{ url_for('listing.create_listing_view') }}">Publish your first surplus lot</a>.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

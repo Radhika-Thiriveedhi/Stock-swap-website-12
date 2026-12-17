@@ -1,0 +1,49 @@
+.ss-stepper {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  position: relative;
+}
+
+.ss-step-item {
+  flex: 1;
+  background-color: var(--ss-surface-alt);
+  border: 1px solid var(--ss-border);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ss-ink-soft);
+}
+
+.ss-step-item.done {
+  background-color: var(--ss-pine-soft);
+  border-color: var(--ss-pine-border);
+  color: var(--ss-pine-dark);
+}
+
+.ss-step-item.current {
+  background-color: var(--ss-amber-soft);
+  border-color: #E5C27D;
+  color: #7C4F08;
+}
+
+.ss-deal-slip {
+  border: 2px solid var(--ss-ink);
+  border-radius: 14px;
+  background: #FFFFFF;
+  padding: 2rem;
+}
+
+@media print {
+  .ss-navbar, .ss-footer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF;
+  }
+  .ss-deal-slip {
+    border: 1px solid #333;
+    box-shadow: none;
+  }
+}

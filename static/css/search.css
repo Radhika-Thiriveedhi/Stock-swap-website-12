@@ -1,0 +1,47 @@
+.ss-match-card {
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  transition: border-color 0.15s ease;
+}
+
+.ss-match-card.top-match {
+  border-left: 4px solid var(--ss-pine);
+}
+
+.ss-score-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ss-pine) calc(var(--score, 80) * 1%), var(--ss-surface-alt) 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ss-score-ring-inner {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.ss-factor-bar {
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--ss-surface-alt);
+  overflow: hidden;
+}
+
+.ss-factor-fill {
+  height: 100%;
+  background-color: var(--ss-pine);
+  border-radius: 999px;
+}

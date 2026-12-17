@@ -1,0 +1,385 @@
+:root {
+  /* StockSwap Warm Mercantile Palette - Zero AI-Blue */
+  --ss-bg: #F6F3EC;
+  --ss-surface: #FFFFFF;
+  --ss-surface-alt: #EFEAE0;
+  --ss-border: #DFD8CA;
+  --ss-border-strong: #C9BFAE;
+
+  --ss-ink: #1F1D19;
+  --ss-ink-muted: #5F594F;
+  --ss-ink-soft: #8B8377;
+
+  --ss-pine: #1E5631;
+  --ss-pine-dark: #153F23;
+  --ss-pine-soft: #E8F1EB;
+  --ss-pine-border: #BDD6C5;
+
+  --ss-terra: #C65326;
+  --ss-terra-dark: #A03F19;
+  --ss-terra-soft: #FBECE5;
+
+  --ss-amber: #B47812;
+  --ss-amber-soft: #FDF3DF;
+
+  --ss-crimson: #9E2A2B;
+  --ss-crimson-soft: #FAE8E8;
+
+  /* Override Bootstrap 5 defaults so no default blue leaks anywhere */
+  --bs-primary: #1E5631;
+  --bs-primary-rgb: 30, 86, 49;
+  --bs-secondary: #5F594F;
+  --bs-secondary-rgb: 95, 89, 79;
+  --bs-success: #1E5631;
+  --bs-success-rgb: 30, 86, 49;
+  --bs-warning: #B47812;
+  --bs-warning-rgb: 180, 120, 18;
+  --bs-danger: #9E2A2B;
+  --bs-danger-rgb: 158, 42, 43;
+  --bs-info: #8A5A2B;
+  --bs-info-rgb: 138, 90, 43;
+  --bs-link-color: #1E5631;
+  --bs-link-hover-color: #153F23;
+  --bs-body-bg: #F6F3EC;
+  --bs-body-color: #1F1D19;
+  --bs-border-color: #DFD8CA;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--ss-bg);
+  color: var(--ss-ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Fraunces', Georgia, serif;
+  letter-spacing: -0.015em;
+  color: var(--ss-ink);
+}
+
+.font-mono, .mono-num {
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--ss-pine);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--ss-pine-dark);
+}
+
+/* Primary Header Navigation */
+.ss-navbar {
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--ss-border);
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.ss-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  color: var(--ss-ink);
+}
+
+.ss-brand img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.ss-nav-link {
+  color: var(--ss-ink-muted);
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.ss-nav-link:hover,
+.ss-nav-link.active {
+  background-color: var(--ss-surface-alt);
+  color: var(--ss-ink);
+}
+
+.ss-search-bar {
+  background-color: var(--ss-bg);
+  border: 1px solid var(--ss-border);
+  border-radius: 10px;
+  padding: 0.2rem 0.35rem 0.2rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ss-search-bar input {
+  border: none;
+  background: transparent;
+  font-size: 0.9rem;
+  outline: none;
+  width: 210px;
+  color: var(--ss-ink);
+}
+
+/* Custom Non-Blue Buttons */
+.btn-primary {
+  background-color: var(--ss-pine);
+  border-color: var(--ss-pine);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: var(--ss-pine-dark) !important;
+  border-color: var(--ss-pine-dark) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-primary {
+  color: var(--ss-pine);
+  border-color: var(--ss-pine);
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+  background-color: var(--ss-pine);
+  border-color: var(--ss-pine);
+  color: #FFFFFF;
+}
+
+.btn-terra {
+  background-color: var(--ss-terra);
+  border-color: var(--ss-terra);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.btn-terra:hover,
+.btn-terra:focus {
+  background-color: var(--ss-terra-dark);
+  border-color: var(--ss-terra-dark);
+  color: #FFFFFF;
+}
+
+.btn-outline-terra {
+  color: var(--ss-terra);
+  border: 1px solid var(--ss-terra);
+  background: transparent;
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.btn-outline-terra:hover {
+  background-color: var(--ss-terra);
+  color: #FFFFFF;
+}
+
+.btn-stone {
+  background-color: var(--ss-surface-alt);
+  border: 1px solid var(--ss-border);
+  color: var(--ss-ink);
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.btn-stone:hover {
+  background-color: #E4DDD0;
+  color: var(--ss-ink);
+}
+
+/* Form Focus Rings - Warm Pine instead of Bootstrap Blue */
+.form-control,
+.form-select {
+  border-color: var(--ss-border);
+  border-radius: 9px;
+  padding: 0.56rem 0.85rem;
+  color: var(--ss-ink);
+  background-color: #FFFFFF;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ss-pine);
+  box-shadow: 0 0 0 0.2rem rgba(30, 86, 49, 0.16);
+}
+
+.form-check-input:checked {
+  background-color: var(--ss-pine);
+  border-color: var(--ss-pine);
+}
+
+/* Surfaces & Cards */
+.ss-card {
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(31, 29, 25, 0.04);
+}
+
+.ss-card-warm {
+  background-color: var(--ss-surface-alt);
+  border: 1px solid var(--ss-border);
+  border-radius: 14px;
+}
+
+/* Semantic Status Pills (Strictly Zero Blue) */
+.ss-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ss-badge-verified,
+.ss-badge-active,
+.ss-badge-confirmed,
+.ss-badge-completed,
+.ss-badge-accepted {
+  background-color: var(--ss-pine-soft);
+  color: var(--ss-pine-dark);
+  border: 1px solid var(--ss-pine-border);
+}
+
+.ss-badge-pending,
+.ss-badge-negotiating,
+.ss-badge-in_transit,
+.ss-badge-reserved,
+.ss-badge-paused {
+  background-color: var(--ss-amber-soft);
+  color: #825309;
+  border: 1px solid #EBD4A7;
+}
+
+.ss-badge-counter,
+.ss-badge-terra {
+  background-color: var(--ss-terra-soft);
+  color: var(--ss-terra-dark);
+  border: 1px solid #ECC4B4;
+}
+
+.ss-badge-rejected,
+.ss-badge-cancelled,
+.ss-badge-suspended,
+.ss-badge-expired {
+  background-color: var(--ss-crimson-soft);
+  color: var(--ss-crimson);
+  border: 1px solid #E5BDBD;
+}
+
+.ss-badge-neutral,
+.ss-badge-sold_out,
+.ss-badge-closed,
+.ss-badge-countered,
+.ss-badge-superseded {
+  background-color: var(--ss-surface-alt);
+  color: var(--ss-ink-muted);
+  border: 1px solid var(--ss-border);
+}
+
+/* Hero & Landing Styles */
+.ss-hero {
+  background: radial-gradient(circle at 90% 10%, rgba(198, 83, 38, 0.08), transparent 45%),
+              radial-gradient(circle at 12% 85%, rgba(30, 86, 49, 0.08), transparent 40%),
+              var(--ss-bg);
+  border-bottom: 1px solid var(--ss-border);
+}
+
+.ss-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ss-pine);
+}
+
+.ss-ledger-preview {
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(31, 29, 25, 0.07);
+}
+
+.ss-table {
+  margin-bottom: 0;
+}
+
+.ss-table thead th {
+  background-color: var(--ss-surface-alt);
+  color: var(--ss-ink-muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  border-bottom: 1px solid var(--ss-border);
+  padding: 0.78rem 1rem;
+}
+
+.ss-table tbody td {
+  padding: 0.88rem 1rem;
+  border-bottom: 1px solid #EFEAE0;
+  vertical-align: middle;
+}
+
+.ss-notif-dot {
+  background-color: var(--ss-terra);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+}
+
+/* Footer */
+.ss-footer {
+  margin-top: auto;
+  background-color: #211F1B;
+  color: #D7D0C4;
+  border-top: 3px solid var(--ss-pine);
+}
+
+.ss-footer a {
+  color: #E7E1D6;
+}
+
+.ss-footer a:hover {
+  color: #E89674;
+}
+
+.text-pine { color: var(--ss-pine) !important; }
+.text-terra { color: var(--ss-terra) !important; }
+.bg-pine-soft { background-color: var(--ss-pine-soft) !important; }
+.bg-terra-soft { background-color: var(--ss-terra-soft) !important; }
+.bg-amber-soft { background-color: var(--ss-amber-soft) !important; }

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Sales &amp; Trade Settlement Report{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Trade Settlement &amp; Sales Report</h2>
+    <p class="small text-muted mb-0">Total Confirmed Volume: <strong class="mono-num text-pine">{{ total_volume|currency }}</strong> · Units: <strong class="mono-num">{{ total_units }}</strong></p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('report.reports_home') }}" class="btn btn-stone btn-sm">Back to Reports</a>
+    <a href="{{ url_for('report.export_csv', report_type='transactions') }}" class="btn btn-primary btn-sm">Download CSV</a>
+  </div>
+</div>
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Txn Code</th>
+          <th>Product</th>
+          <th>Seller</th>
+          <th>Buyer</th>
+          <th>Final Qty</th>
+          <th>Final Unit Price</th>
+          <th>Total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for txn in transactions %}
+          <tr>
+            <td class="mono-num fw-semibold">{{ txn.transaction_code }}</td>
+            <td>{{ txn.listing.product.product_name if txn.listing and txn.listing.product else '—' }}</td>
+            <td class="small">{{ txn.seller_business.business_name if txn.seller_business else txn.seller.name }}</td>
+            <td class="small">{{ txn.buyer_business.business_name if txn.buyer_business else txn.buyer.name }}</td>
+            <td class="mono-num">{{ txn.final_quantity }}</td>
+            <td class="mono-num">{{ txn.final_price|currency }}</td>
+            <td class="mono-num fw-bold text-pine">{{ txn.total_amount|currency }}</td>
+            <td><span class="ss-badge ss-badge-{{ txn.status }}">{{ txn.status|replace('_', ' ')|title }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center py-4 text-muted">No settled transactions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

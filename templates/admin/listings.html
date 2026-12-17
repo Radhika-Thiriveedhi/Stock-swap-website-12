@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Admin · Listings &amp; Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Listings &amp; Moderation Queue</h2>
+    <p class="small text-muted mb-0">Monitor live marketplace listings and handle reported inventory lots.</p>
+  </div>
+  <div class="d-flex gap-1">
+    <a href="{{ url_for('admin.listings') }}" class="btn btn-sm {{ 'btn-primary' if not filter_mode else 'btn-stone' }}">All Listings</a>
+    <a href="{{ url_for('admin.listings', filter='reported') }}" class="btn btn-sm {{ 'btn-terra' if filter_mode == 'reported' else 'btn-stone' }}">Reported ({{ open_reports|length }})</a>
+    <a href="{{ url_for('admin.listings', filter='suspended') }}" class="btn btn-sm {{ 'btn-primary' if filter_mode == 'suspended' else 'btn-stone' }}">Suspended</a>
+  </div>
+</div>
+
+{% if open_reports %}
+  <div class="ss-card p-4 mb-4 border-start border-4" style="border-color: var(--ss-terra) !important;">
+    <h5 class="fw-bold mb-3 text-terra">Open Listing Reports Requiring Action</h5>
+    {% for rep in open_reports %}
+      <div class="p-3 rounded bg-light border mb-2 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <div class="fw-bold">{{ rep.listing.product.product_name }} <span class="mono-num small text-muted">({{ rep.listing.listing_code }})</span></div>
+          <div class="small text-terra fw-semibold">{{ rep.reason }}</div>
+          <div class="small text-muted">{{ rep.details or 'No additional details.' }} · Reported by {{ rep.reporter.name }}</div>
+        </div>
+        <form method="post" action="{{ url_for('admin.resolve_report', report_id=rep.id) }}" class="d-flex gap-2">
+          <button type="submit" name="action" value="dismiss" class="btn btn-sm btn-stone">Dismiss Report</button>
+          <button type="submit" name="action" value="suspend" class="btn btn-sm btn-outline-danger">Suspend Listing</button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Product</th>
+          <th>Seller</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Reports</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lst in listings %}
+          <tr>
+            <td class="mono-num fw-semibold">{{ lst.listing_code }}</td>
+            <td><a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="fw-semibold text-dark">{{ lst.product.product_name }}</a></td>
+            <td class="small">{{ lst.business.business_name }}</td>
+            <td class="mono-num">{{ lst.quantity }}</td>
+            <td class="mono-num">{{ lst.expected_price|currency }}</td>
+            <td><span class="ss-badge ss-badge-{{ lst.status }}">{{ lst.status|replace('_', ' ')|title }}</span></td>
+            <td class="mono-num">{{ lst.report_count }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

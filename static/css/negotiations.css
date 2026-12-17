@@ -1,0 +1,40 @@
+.ss-neg-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ss-offer-bubble {
+  border: 1px solid var(--ss-border);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  max-width: 86%;
+  background-color: var(--ss-surface);
+}
+
+.ss-offer-bubble.buyer-offer {
+  align-self: flex-start;
+  border-left: 4px solid var(--ss-terra);
+}
+
+.ss-offer-bubble.seller-offer {
+  align-self: flex-end;
+  border-right: 4px solid var(--ss-pine);
+  background-color: #FBFDFB;
+}
+
+.ss-offer-chip {
+  border: 1px solid var(--ss-border);
+  background-color: var(--ss-bg);
+  color: var(--ss-ink);
+  border-radius: 999px;
+  padding: 0.28rem 0.72rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ss-offer-chip:hover {
+  border-color: var(--ss-pine);
+  background-color: var(--ss-pine-soft);
+}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Edit Product{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="ss-card p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <h3 class="fw-bold mb-0">Edit Product: {{ product.product_name }}</h3>
+        <form method="post" action="{{ url_for('product.delete_product', product_id=product.id) }}">
+          <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete this product permanently?">Delete</button>
+        </form>
+      </div>
+
+      <form method="post" enctype="multipart/form-data">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label fw-semibold small">Product Name *</label>
+            <input type="text" name="product_name" class="form-control" value="{{ product.product_name }}" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">SKU</label>
+            <input type="text" name="sku" class="form-control mono-num" value="{{ product.sku or '' }}">
+          </div>
+          <div class="col-md-5">
+            <label class="form-label fw-semibold small">Category *</label>
+            <select name="category_id" class="form-select" required>
+              {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if product.category_id == cat.id %}selected{% endif %}>{{ cat.category_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Unit</label>
+            <input type="text" name="unit" class="form-control" value="{{ product.unit }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Reference MRP (₹)</label>
+            <input type="number" step="0.01" min="0" name="reference_mrp" class="form-control mono-num" value="{{ product.reference_mrp or '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small">Description</label>
+            <textarea name="description" rows="3" class="form-control">{{ product.description or '' }}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small">Replace Product Image</label>
+            <input type="file" name="image" class="form-control" accept=".png,.jpg,.jpeg,.webp,.gif">
+          </div>
+        </div>
+        <div class="mt-4 d-flex justify-content-between">
+          <a href="{{ url_for('product.product_details', product_id=product.id) }}" class="btn btn-stone">Cancel</a>
+          <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

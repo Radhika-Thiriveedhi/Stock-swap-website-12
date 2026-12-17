@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Admin · Businesses{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Registered Business Accounts</h2>
+    <p class="small text-muted mb-0">Inspect business profiles, GST credentials, and verification statuses.</p>
+  </div>
+  <div class="d-flex gap-1">
+    <a href="{{ url_for('admin.businesses') }}" class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-stone' }}">All</a>
+    <a href="{{ url_for('admin.businesses', status='pending') }}" class="btn btn-sm {{ 'btn-primary' if status_filter == 'pending' else 'btn-stone' }}">Pending</a>
+    <a href="{{ url_for('admin.businesses', status='verified') }}" class="btn btn-sm {{ 'btn-primary' if status_filter == 'verified' else 'btn-stone' }}">Verified</a>
+    <a href="{{ url_for('admin.businesses', status='rejected') }}" class="btn btn-sm {{ 'btn-primary' if status_filter == 'rejected' else 'btn-stone' }}">Rejected</a>
+  </div>
+</div>
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Business</th>
+          <th>Owner</th>
+          <th>Type &amp; Location</th>
+          <th>GSTIN</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for biz in businesses %}
+          <tr>
+            <td>
+              <a href="{{ url_for('business.business_details', business_id=biz.id) }}" class="fw-bold text-dark">{{ biz.business_name }}</a>
+            </td>
+            <td class="small">{{ biz.owner.name }} ({{ biz.owner.role|title }})</td>
+            <td class="small">{{ biz.business_type }} · {{ biz.location }}</td>
+            <td class="mono-num small">{{ biz.gst_number or '—' }}</td>
+            <td><span class="ss-badge ss-badge-{{ biz.verification_status }}">{{ biz.verification_status|title }}</span></td>
+            <td class="text-end text-nowrap">
+              <form method="post" action="{{ url_for('admin.verify_business_view', business_id=biz.id) }}" class="d-inline">
+                <input type="hidden" name="next" value="{{ url_for('admin.businesses') }}">
+                {% if biz.verification_status != 'verified' %}
+                  <button type="submit" name="status" value="verified" class="btn btn-sm btn-primary">Verify</button>
+                {% endif %}
+                {% if biz.verification_status != 'rejected' %}
+                  <button type="submit" name="status" value="rejected" class="btn btn-sm btn-stone">Reject</button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

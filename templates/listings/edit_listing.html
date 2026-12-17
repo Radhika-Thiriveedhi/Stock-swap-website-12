@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Edit Listing{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="ss-card p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+          <span class="small text-muted mono-num">{{ listing.listing_code }}</span>
+          <h3 class="fw-bold mb-0">Edit Listing: {{ listing.product.product_name }}</h3>
+        </div>
+        <a href="{{ url_for('listing.listing_details', listing_id=listing.id) }}" class="btn btn-stone btn-sm">Back to Lot</a>
+      </div>
+
+      <form method="post">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Listed Quantity *</label>
+            <input type="number" name="quantity" min="0" class="form-control mono-num" value="{{ listing.quantity }}" required>
+            <div class="form-text">Batch available: {{ listing.inventory.available_quantity }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Minimum Order Qty *</label>
+            <input type="number" name="min_order_quantity" min="1" class="form-control mono-num" value="{{ listing.min_order_quantity }}" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Expected Price / Unit (₹) *</label>
+            <input type="number" step="0.01" min="0.01" name="expected_price" class="form-control mono-num" value="{{ listing.expected_price }}" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Original Price (₹)</label>
+            <input type="number" step="0.01" min="0" name="original_price" class="form-control mono-num" value="{{ listing.original_price or '' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Condition</label>
+            <select name="condition" class="form-select">
+              {% for cond in conditions %}
+                <option value="{{ cond }}" {% if listing.condition == cond %}selected{% endif %}>{{ cond }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Status</label>
+            <select name="status" class="form-select">
+              <option value="active" {% if listing.status == 'active' %}selected{% endif %}>Active</option>
+              <option value="paused" {% if listing.status == 'paused' %}selected{% endif %}>Paused</option>
+              <option value="closed" {% if listing.status == 'closed' %}selected{% endif %}>Closed</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">City Hub Location *</label>
+            <input type="text" name="location" class="form-control" value="{{ listing.location }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Expiry Date</label>
+            <input type="date" name="expiry_date" class="form-control" value="{{ listing.expiry_date.strftime('%Y-%m-%d') if listing.expiry_date else '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small">Notes</label>
+            <textarea name="notes" rows="2" class="form-control">{{ listing.notes or '' }}</textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end gap-2">
+          <button type="submit" class="btn btn-primary px-4">Update Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

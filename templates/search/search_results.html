@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Search Results{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/listings.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Filtered Surplus Results ({{ results|length }})</h2>
+    <p class="small text-muted mb-0">Looking for weighted suitability scoring? <a href="{{ url_for('search.matching_listings', q=params.q, category_id=params.category_id, quantity=params.min_qty, location=params.location, max_price=params.max_price) }}" class="fw-semibold">Switch to Smart Match Ranking →</a></p>
+  </div>
+  <a href="{{ url_for('search.search_page') }}" class="btn btn-stone btn-sm">Modify Search</a>
+</div>
+
+<div class="row g-4">
+  {% for lst in results %}
+    <div class="col-md-6 col-lg-4">
+      <div class="ss-listing-card p-3">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="small text-muted">{{ lst.product.category.category_name }}</span>
+          <span class="ss-badge ss-badge-neutral">{{ lst.condition }}</span>
+        </div>
+        <h5 class="fw-bold mb-1">{{ lst.product.product_name }}</h5>
+        <div class="small text-muted mb-3">{{ lst.business.business_name }} · {{ lst.location }}</div>
+        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+          <div>
+            <div class="ss-price-tag">{{ lst.expected_price|currency }}</div>
+            <div class="small text-muted mono-num">{{ lst.quantity }} {{ lst.product.unit }}</div>
+          </div>
+          <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="btn btn-primary btn-sm">Inspect</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12 text-center py-5">
+      <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No results" width="160" class="mb-3">
+      <p class="text-muted">No exact catalog matches found. Try Smart Stock Match for partial-lot recommendations.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

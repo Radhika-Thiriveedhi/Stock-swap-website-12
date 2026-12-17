@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Search &amp; Smart Matching Workbench{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="ss-card p-4">
+      <span class="ss-badge ss-badge-terra mb-2">Signature Feature · Zero External AI APIs</span>
+      <h2 class="fw-bold mb-2">Smart Stock Matching Engine</h2>
+      <p class="text-muted small mb-4">
+        Instead of simple keyword filtering, StockSwap ranks surplus lots with a weighted 100-point commercial scoring engine covering product relevance, exact quantity fulfillment, city hub proximity, budget alignment, and physical condition.
+      </p>
+
+      <form id="smartMatchForm" action="{{ url_for('search.matching_listings') }}" method="get">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Product Name / Keyword</label>
+            <input type="text" name="q" class="form-control" placeholder="e.g. Notebooks, Corrugated Cartons">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Category</label>
+            <select name="category_id" class="form-select">
+              <option value="">Any Category</option>
+              {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.category_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Required Quantity</label>
+            <input type="number" name="quantity" min="1" class="form-control mono-num" placeholder="e.g. 70">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Buyer City / Hub</label>
+            <input type="text" name="location" class="form-control" placeholder="e.g. Pune">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Target Max Price / Unit (₹)</label>
+            <input type="number" step="0.01" min="1" name="max_price" class="form-control mono-num" placeholder="e.g. 25">
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-stone btn-sm" data-quick-query="Notebooks" data-quick-qty="70" data-quick-loc="Pune">Preset: 70 Notebooks (Pune)</button>
+            <button type="button" class="btn btn-stone btn-sm" data-quick-query="Cartons" data-quick-qty="200" data-quick-loc="Mumbai">Preset: 200 Cartons (Mumbai)</button>
+          </div>
+          <button type="submit" class="btn btn-primary px-4">Score &amp; Rank Matches</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="ss-card-warm p-4 h-100">
+      <h5 class="fw-bold mb-3">100-Point Scoring Weights</h5>
+      <div class="small mb-2 d-flex justify-content-between"><span>Product &amp; Category Match</span><strong class="mono-num">35 pts</strong></div>
+      <div class="ss-factor-bar mb-3"><div class="ss-factor-fill" style="width:35%"></div></div>
+
+      <div class="small mb-2 d-flex justify-content-between"><span>Quantity Fulfillment Fit</span><strong class="mono-num">25 pts</strong></div>
+      <div class="ss-factor-bar mb-3"><div class="ss-factor-fill" style="width:25%"></div></div>
+
+      <div class="small mb-2 d-flex justify-content-between"><span>City &amp; Hub Proximity</span><strong class="mono-num">15 pts</strong></div>
+      <div class="ss-factor-bar mb-3"><div class="ss-factor-fill" style="width:15%"></div></div>
+
+      <div class="small mb-2 d-flex justify-content-between"><span>Target Price &amp; Savings</span><strong class="mono-num">15 pts</strong></div>
+      <div class="ss-factor-bar mb-3"><div class="ss-factor-fill" style="width:15%"></div></div>
+
+      <div class="small mb-2 d-flex justify-content-between"><span>Condition &amp; Verification</span><strong class="mono-num">10 pts</strong></div>
+      <div class="ss-factor-bar"><div class="ss-factor-fill" style="width:10%"></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

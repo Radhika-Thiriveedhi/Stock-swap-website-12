@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Publish Surplus Listing{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="ss-card p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+          <h3 class="fw-bold mb-1">Create Surplus Stock Listing</h3>
+          <p class="text-muted small mb-0">Publish an available warehouse batch onto the B2B marketplace.</p>
+        </div>
+        <a href="{{ url_for('listing.my_listings') }}" class="btn btn-stone btn-sm">My Listings</a>
+      </div>
+
+      {% if not inventories %}
+        <div class="alert alert-warning">
+          You have no available inventory batches to list.
+          <a href="{{ url_for('inventory.add_inventory') }}" class="fw-bold">Register an inventory batch first →</a>
+        </div>
+      {% else %}
+        <form method="post">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Source Inventory Batch *</label>
+              <select name="inventory_id" id="listingInventorySelect" class="form-select" required>
+                {% for inv in inventories %}
+                  <option value="{{ inv.id }}"
+                          data-unlisted="{{ inv.unlisted_available_quantity }}"
+                          data-unit="{{ inv.product.unit }}"
+                          data-location="{{ inv.warehouse_location or inv.business.location }}"
+                          data-mrp="{{ inv.product.reference_mrp or '' }}"
+                          {% if preselected_inventory_id == inv.id %}selected{% endif %}>
+                    {{ inv.product.product_name }} — Batch {{ inv.batch_code }} ({{ inv.unlisted_available_quantity }} unlisted / {{ inv.available_quantity }} avail)
+                  </option>
+                {% endfor %}
+              </select>
+              <div id="maxAvailableHint" class="form-text text-pine fw-semibold"></div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Listing Quantity *</label>
+              <input type="number" name="quantity" id="listingQuantityInput" min="1" class="form-control mono-num" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Minimum Order Qty (MOQ) *</label>
+              <input type="number" name="min_order_quantity" min="1" value="1" class="form-control mono-num" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Expected Asking Price / Unit (₹) *</label>
+              <input type="number" step="0.01" min="0.01" name="expected_price" id="listingPriceInput" class="form-control mono-num" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Original / Benchmark Price (₹)</label>
+              <input type="number" step="0.01" min="0" name="original_price" id="listingOriginalPriceInput" class="form-control mono-num">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Condition *</label>
+              <select name="condition" class="form-select" required>
+                {% for cond in conditions %}
+                  <option value="{{ cond }}">{{ cond }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Pickup / Dispatch City *</label>
+              <input type="text" name="location" id="listingLocationInput" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Expiry Date (if applicable)</label>
+              <input type="date" name="expiry_date" class="form-control">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold small">Lot Notes &amp; Packaging Terms</label>
+              <input type="text" name="notes" class="form-control" placeholder="Pallet count, dock timing, invoice terms...">
+            </div>
+          </div>
+
+          <div class="ss-card-warm p-3 mt-4 d-flex justify-content-between align-items-center">
+            <div>
+              <span class="small text-muted">Estimated Total Lot Value:</span>
+              <strong id="listingLotValuePreview" class="mono-num fs-5 text-pine ms-2">₹0</strong>
+            </div>
+            <button type="submit" class="btn btn-primary px-4">Publish Surplus Listing</button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/listing.js') }}"></script>
+{% endblock %}

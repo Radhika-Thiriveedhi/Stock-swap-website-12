@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Confirmation Slip · {{ txn.transaction_code }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/exchanges.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <a href="{{ url_for('transaction.transaction_details', transaction_id=txn.id) }}" class="btn btn-stone btn-sm">← Back to Transaction</a>
+  <button type="button" onclick="window.print()" class="btn btn-primary btn-sm"><i class="bi bi-printer me-1"></i>Print / Save Confirmation PDF</button>
+</div>
+
+<div class="ss-deal-slip mx-auto" style="max-width: 820px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-start pb-4 mb-4 border-bottom">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="StockSwap" width="28" height="28" class="rounded">
+        <span class="font-display fs-4 fw-bold">StockSwap Exchange Confirmation</span>
+      </div>
+      <div class="small text-muted">Verified B2B Excess Inventory Settlement Slip</div>
+    </div>
+    <div class="text-md-end">
+      <div class="mono-num fw-bold fs-5">{{ txn.transaction_code }}</div>
+      <span class="ss-badge ss-badge-{{ txn.status }}">{{ txn.status|replace('_', ' ')|title }}</span>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-sm-6">
+      <div class="small text-uppercase text-muted fw-bold">Seller (Stock Supplier)</div>
+      <div class="fw-bold fs-5">{{ txn.seller_business.business_name if txn.seller_business else txn.seller.name }}</div>
+      <div class="small text-muted">{{ txn.seller_business.location if txn.seller_business else '' }}</div>
+      {% if txn.seller_business and txn.seller_business.gst_number %}
+        <div class="small mono-num">GSTIN: {{ txn.seller_business.gst_number }}</div>
+      {% endif %}
+    </div>
+    <div class="col-sm-6 text-sm-end">
+      <div class="small text-uppercase text-muted fw-bold">Buyer (Stock Receiver)</div>
+      <div class="fw-bold fs-5">{{ txn.buyer_business.business_name if txn.buyer_business else txn.buyer.name }}</div>
+      <div class="small text-muted">{{ txn.buyer_business.location if txn.buyer_business else '' }}</div>
+      {% if txn.buyer_business and txn.buyer_business.gst_number %}
+        <div class="small mono-num">GSTIN: {{ txn.buyer_business.gst_number }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="table-responsive mb-4">
+    <table class="table table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Product &amp; Batch</th>
+          <th class="text-end">Agreed Quantity</th>
+          <th class="text-end">Agreed Unit Price</th>
+          <th class="text-end">Total Agreed Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="fw-bold">{{ txn.listing.product.product_name }}</div>
+            <div class="small text-muted mono-num">Lot {{ txn.listing.listing_code }} · Batch {{ txn.listing.inventory.batch_code }}</div>
+          </td>
+          <td class="text-end mono-num fw-bold">{{ txn.final_quantity }} {{ txn.listing.product.unit }}</td>
+          <td class="text-end mono-num">{{ txn.final_price|currency }}</td>
+          <td class="text-end mono-num fw-bold fs-5 text-pine">{{ txn.total_amount|currency }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="row g-3 p-3 rounded bg-pine-soft border">
+    <div class="col-sm-4">
+      <div class="small text-muted">Exchange Status</div>
+      <div class="fw-bold text-pine">{{ txn.status|replace('_', ' ')|title }}</div>
+    </div>
+    <div class="col-sm-4">
+      <div class="small text-muted">Seller Remaining Stock</div>
+      <div class="fw-bold mono-num">{{ txn.listing.quantity }} {{ txn.listing.product.unit }}</div>
+    </div>
+    <div class="col-sm-4">
+      <div class="small text-muted">Confirmed On</div>
+      <div class="fw-semibold">{{ txn.confirmed_at|format_datetime }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

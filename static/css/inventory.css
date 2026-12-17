@@ -1,0 +1,26 @@
+.ss-stock-meter {
+  height: 9px;
+  border-radius: 999px;
+  background-color: var(--ss-surface-alt);
+  overflow: hidden;
+  display: flex;
+}
+
+.ss-stock-meter-avail {
+  background-color: var(--ss-pine);
+}
+
+.ss-stock-meter-res {
+  background-color: var(--ss-terra);
+}
+
+.ss-stock-meter-done {
+  background-color: #8B8377;
+}
+
+.ss-movement-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+}

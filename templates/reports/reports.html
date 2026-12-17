@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; Analytics{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Inventory &amp; Exchange Reports</h2>
+    <p class="text-muted small mb-0">Live analytics, stock turnover breakdowns, and downloadable CSV ledgers.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('report.inventory_report') }}" class="btn btn-stone btn-sm">Inventory Report</a>
+    <a href="{{ url_for('report.exchange_report') }}" class="btn btn-stone btn-sm">Exchange Report</a>
+    <a href="{{ url_for('report.sales_report') }}" class="btn btn-stone btn-sm">Sales / Spend Report</a>
+    <a href="{{ url_for('report.export_csv', report_type='transactions') }}" class="btn btn-primary btn-sm"><i class="bi bi-download me-1"></i>Export CSV</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Active Platform Lots</div>
+      <div class="fs-3 fw-bold mono-num mt-1">{{ platform_metrics.active_listings }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Confirmed Exchanges</div>
+      <div class="fs-3 fw-bold mono-num mt-1 text-pine">{{ platform_metrics.transactions_count }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Total Units Traded</div>
+      <div class="fs-3 fw-bold mono-num mt-1">{{ platform_metrics.units_exchanged }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Platform Matched GMV</div>
+      <div class="fs-3 fw-bold mono-num mt-1 text-terra">{{ platform_metrics.gmv|currency }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="ss-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Surplus Stock Value by Category (₹)</h5>
+      <div class="ss-chart-box">
+        <canvas
+          data-chart-type="bar"
+          data-labels='{{ platform_metrics.category_labels|tojson }}'
+          data-values='{{ platform_metrics.category_values|tojson }}'
+          data-dataset-label="Active Value (₹)">
+        </canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="ss-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Exchange Request Status Distribution</h5>
+      <div class="ss-chart-box">
+        <canvas
+          data-chart-type="doughnut"
+          data-labels='{{ platform_metrics.status_labels|tojson }}'
+          data-values='{{ platform_metrics.status_counts|tojson }}'
+          data-dataset-label="Requests">
+        </canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

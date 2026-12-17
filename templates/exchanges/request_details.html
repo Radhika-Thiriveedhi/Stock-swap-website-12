@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Request {{ req.reference_code }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/exchanges.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="mono-num small text-muted">{{ req.reference_code }}</span>
+      <span class="ss-badge ss-badge-{{ req.status }}">{{ req.status|title }}</span>
+    </div>
+    <h2 class="fw-bold mb-0">{{ req.listing.product.product_name }}</h2>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('negotiation.negotiation_room', request_id=req.id) }}" class="btn btn-terra btn-sm px-3"><i class="bi bi-chat-dots me-1"></i>Negotiation Thread</a>
+    {% if req.transaction %}
+      <a href="{{ url_for('transaction.exchange_confirmation', transaction_id=req.transaction.id) }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-file-earmark-check me-1"></i>Confirmation Slip</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="ss-stepper mb-4">
+  <div class="ss-step-item done">1. Request Submitted</div>
+  <div class="ss-step-item {% if req.status in ('negotiating',) %}current{% elif req.status in ('confirmed', 'completed') %}done{% endif %}">2. Price Negotiation</div>
+  <div class="ss-step-item {% if req.status == 'confirmed' %}done{% elif req.status == 'completed' %}done{% endif %}">3. Stock Reserved &amp; Confirmed</div>
+  <div class="ss-step-item {% if req.status == 'completed' %}done{% endif %}">4. Handover Completed</div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="ss-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">Exchange Terms &amp; Inventory Lock</h5>
+      <div class="row g-3">
+        <div class="col-sm-4">
+          <div class="ss-card-warm p-3">
+            <div class="small text-muted">Requested Quantity</div>
+            <div class="fs-4 fw-bold mono-num">{{ req.requested_quantity }} <span class="fs-6 fw-normal">{{ req.listing.product.unit }}</span></div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="ss-card-warm p-3">
+            <div class="small text-muted">{{ 'Agreed Price' if req.agreed_price else 'Current Proposed Rate' }}</div>
+            <div class="fs-4 fw-bold mono-num text-pine">{{ req.effective_price|currency }}</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="ss-card-warm p-3">
+            <div class="small text-muted">Total Trade Value</div>
+            <div class="fs-4 fw-bold mono-num text-terra">{{ req.total_value|currency }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 small mt-3 pt-3 border-top">
+        <div class="col-sm-6">
+          <div class="text-muted">Buyer Organization</div>
+          <div class="fw-bold">{{ req.buyer_business.business_name if req.buyer_business else req.buyer.name }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div class="text-muted">Seller Organization</div>
+          <div class="fw-bold">{{ req.seller_business.business_name if req.seller_business else req.seller.name }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div class="text-muted">Logistics Preference</div>
+          <div class="fw-semibold">{{ req.delivery_preference }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div class="text-muted">Listing Remaining Stock Now</div>
+          <div class="fw-semibold mono-num">{{ req.listing.quantity }} {{ req.listing.product.unit }} available</div>
+        </div>
+      </div>
+
+      {% if req.message %}
+        <div class="mt-3 p-3 rounded bg-light border small">
+          <strong>Opening Note:</strong> {{ req.message }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="ss-card p-4">
+      <h5 class="fw-bold mb-3">Available Actions</h5>
+
+      {% if req.is_open %}
+        {% if current_user.id == req.seller_id or current_user.is_admin %}
+          <form method="post" action="{{ url_for('exchange.accept_request', request_id=req.id) }}" class="mb-2">
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-check-circle me-1"></i>Accept &amp; Reserve Stock ({{ req.effective_price|currency }})
+            </button>
+          </form>
+        {% endif %}
+        <a href="{{ url_for('negotiation.send_offer', request_id=req.id) }}" class="btn btn-terra w-100 mb-2">
+          <i class="bi bi-arrow-repeat me-1"></i>Propose Counter-Offer Price
+        </a>
+        {% if current_user.id == req.seller_id %}
+          <form method="post" action="{{ url_for('exchange.reject_request_view', request_id=req.id) }}" class="mb-2">
+            <button type="submit" class="btn btn-stone w-100" data-confirm="Decline this buyer request?">Decline Request</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('exchange.cancel_request_view', request_id=req.id) }}">
+          <button type="submit" class="btn btn-outline-danger w-100 btn-sm" data-confirm="Cancel this exchange request?">Cancel Request</button>
+        </form>
+      {% elif req.status == 'confirmed' %}
+        <div class="alert alert-success small">
+          <i class="bi bi-lock-fill me-1"></i><strong>Stock Reserved!</strong> {{ req.requested_quantity }} units are locked for this confirmed deal.
+        </div>
+        {% if req.transaction %}
+          <a href="{{ url_for('transaction.transaction_details', transaction_id=req.transaction.id) }}" class="btn btn-primary w-100 mb-2">Manage Fulfillment &amp; Handover</a>
+          <a href="{{ url_for('transaction.exchange_confirmation', transaction_id=req.transaction.id) }}" class="btn btn-stone w-100 mb-2">View Confirmation Slip</a>
+        {% endif %}
+        <form method="post" action="{{ url_for('exchange.cancel_request_view', request_id=req.id) }}">
+          <button type="submit" class="btn btn-outline-danger btn-sm w-100" data-confirm="Cancel confirmed exchange and release reserved stock back to listing?">Cancel &amp; Release Stock</button>
+        </form>
+      {% else %}
+        <div class="small text-muted">This request is currently <strong>{{ req.status }}</strong>.</div>
+        {% if req.transaction %}
+          <a href="{{ url_for('transaction.transaction_details', transaction_id=req.transaction.id) }}" class="btn btn-stone btn-sm w-100 mt-3">View Transaction Record</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Seller Trade Desk{% endblock %}
+
+{% block content %}
+<div class="ss-workspace">
+  <aside class="ss-sidebar">
+    <div class="ss-sidebar-label">Seller Trade Desk</div>
+    <a href="{{ url_for('dashboard.seller_dashboard') }}" class="ss-sidebar-link active"><span><i class="bi bi-speedometer2 me-2"></i>Dashboard</span></a>
+    <a href="{{ url_for('business.business_profile') }}" class="ss-sidebar-link"><span><i class="bi bi-shop me-2"></i>Business Profile</span></a>
+    <a href="{{ url_for('product.list_products') }}" class="ss-sidebar-link"><span><i class="bi bi-box-seam me-2"></i>Products</span></a>
+    <a href="{{ url_for('inventory.inventory_list') }}" class="ss-sidebar-link"><span><i class="bi bi-boxes me-2"></i>Inventory</span></a>
+    <a href="{{ url_for('listing.my_listings') }}" class="ss-sidebar-link"><span><i class="bi bi-tags me-2"></i>My Listings</span></a>
+    <a href="{{ url_for('exchange.incoming_requests') }}" class="ss-sidebar-link">
+      <span><i class="bi bi-inbox me-2"></i>Incoming Requests</span>
+      {% if open_incoming_count > 0 %}<span class="ss-notif-dot">{{ open_incoming_count }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('transaction.transactions_list') }}" class="ss-sidebar-link"><span><i class="bi bi-receipt me-2"></i>Transactions</span></a>
+    <a href="{{ url_for('report.reports_home') }}" class="ss-sidebar-link"><span><i class="bi bi-bar-chart-line me-2"></i>Reports</span></a>
+  </aside>
+
+  <div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h2 class="fw-bold mb-0">{{ business.business_name if business else current_user.name }}</h2>
+          {% if business %}
+            <span class="ss-badge ss-badge-{{ business.verification_status }}">{{ business.verification_status|title }}</span>
+          {% endif %}
+        </div>
+        <p class="text-muted small mb-0">{{ business.business_type if business else '' }} · {{ business.location if business else '' }}</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('product.add_product') }}" class="btn btn-stone btn-sm px-3"><i class="bi bi-plus-circle me-1"></i>Add Product</a>
+        <a href="{{ url_for('inventory.add_inventory') }}" class="btn btn-stone btn-sm px-3"><i class="bi bi-box-arrow-in-down me-1"></i>Add Stock</a>
+        <a href="{{ url_for('listing.create_listing_view') }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-megaphone me-1"></i>Publish Listing</a>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="ss-kpi-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="small text-muted fw-semibold">Available Stock</div>
+              <div class="fs-3 fw-bold mono-num mt-1">{{ summary.available_units }}</div>
+              <div class="small text-muted">{{ summary.batch_count }} active batches</div>
+            </div>
+            <span class="ss-kpi-icon bg-pine-soft text-pine"><i class="bi bi-boxes"></i></span>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="ss-kpi-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="small text-muted fw-semibold">Reserved Units</div>
+              <div class="fs-3 fw-bold mono-num mt-1 text-terra">{{ summary.reserved_units }}</div>
+              <div class="small text-muted">Locked in confirmed deals</div>
+            </div>
+            <span class="ss-kpi-icon bg-terra-soft text-terra"><i class="bi bi-lock"></i></span>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="ss-kpi-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="small text-muted fw-semibold">Open Buyer Requests</div>
+              <div class="fs-3 fw-bold mono-num mt-1">{{ open_incoming_count }}</div>
+              <div class="small text-muted">Awaiting reply or offer</div>
+            </div>
+            <span class="ss-kpi-icon bg-amber-soft" style="color:#825309;"><i class="bi bi-chat-left-text"></i></span>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="ss-kpi-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="small text-muted fw-semibold">Confirmed Trade Value</div>
+              <div class="fs-3 fw-bold mono-num mt-1 text-pine">{{ report_data.revenue|currency }}</div>
+              <div class="small text-muted">Active list value {{ report_data.listed_value|currency }}</div>
+            </div>
+            <span class="ss-kpi-icon bg-pine-soft text-pine"><i class="bi bi-currency-rupee"></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="ss-card p-3 p-md-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Incoming Buyer Exchange Requests</h5>
+            <a href="{{ url_for('exchange.incoming_requests') }}" class="small fw-semibold">View All →</a>
+          </div>
+          {% if incoming_requests %}
+            <div class="table-responsive">
+              <table class="table ss-table align-middle">
+                <thead>
+                  <tr>
+                    <th>Buyer &amp; Product</th>
+                    <th>Qty</th>
+                    <th>Offer</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for req in incoming_requests %}
+                    <tr>
+                      <td>
+                        <div class="fw-semibold">{{ req.listing.product.product_name }}</div>
+                        <div class="small text-muted">{{ req.buyer_business.business_name if req.buyer_business else req.buyer.name }} · {{ req.created_at|time_ago }}</div>
+                      </td>
+                      <td class="mono-num fw-semibold">{{ req.requested_quantity }}</td>
+                      <td class="mono-num">{{ req.effective_price|currency }}</td>
+                      <td><span class="ss-badge ss-badge-{{ req.status }}">{{ req.status|title }}</span></td>
+                      <td class="text-end">
+                        <a href="{{ url_for('exchange.request_details', request_id=req.id) }}" class="btn btn-sm btn-stone">Manage</a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-4 text-muted small">No incoming requests yet.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="ss-card p-3 p-md-4 h-100">
+          <h5 class="fw-bold mb-3">Active Surplus Value by Category</h5>
+          <div class="ss-chart-box">
+            <canvas
+              data-chart-type="doughnut"
+              data-labels='{{ report_data.category_labels|tojson }}'
+              data-values='{{ report_data.category_values|tojson }}'
+              data-dataset-label="Lot Value (₹)">
+            </canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

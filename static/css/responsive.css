@@ -1,0 +1,23 @@
+@media (max-width: 991.98px) {
+  .ss-workspace {
+    grid-template-columns: 1fr;
+  }
+  .ss-sidebar {
+    position: static;
+  }
+  .ss-search-bar input {
+    width: 140px;
+  }
+  .ss-offer-bubble {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ss-stepper {
+    flex-direction: column;
+  }
+  .ss-auth-aside {
+    padding: 1.5rem;
+  }
+}

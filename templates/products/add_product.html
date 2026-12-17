@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Add Product{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="ss-card p-4 p-md-5">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <h3 class="fw-bold mb-0">Register Catalog Product</h3>
+        <a href="{{ url_for('product.list_products') }}" class="btn btn-stone btn-sm">Back to Products</a>
+      </div>
+
+      <form method="post" enctype="multipart/form-data">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label fw-semibold small">Product Name *</label>
+            <input type="text" name="product_name" class="form-control" placeholder="e.g. A4 Ruled Spiral Notebooks (180 Pages)" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">SKU Code</label>
+            <input type="text" name="sku" class="form-control mono-num" placeholder="Auto-generated if blank">
+          </div>
+          <div class="col-md-5">
+            <label class="form-label fw-semibold small">Category *</label>
+            <select name="category_id" class="form-select" required>
+              <option value="">Choose category...</option>
+              {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.category_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Measurement Unit *</label>
+            <select name="unit" class="form-select">
+              {% for u in ['units', 'notebooks', 'boxes', 'cartons', 'reams', 'packs', 'kg', 'pairs', 'liters', 'pallets'] %}
+                <option value="{{ u }}">{{ u }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Reference MRP / Retail Price (₹)</label>
+            <input type="number" step="0.01" min="0" name="reference_mrp" class="form-control mono-num" placeholder="e.g. 38">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small">Specifications &amp; Packaging Notes</label>
+            <textarea name="description" rows="3" class="form-control" placeholder="GSM, pack size, dimensions, brand specs..."></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small">Product Image (Optional)</label>
+            <input type="file" name="image" class="form-control" accept=".png,.jpg,.jpeg,.webp,.gif">
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end gap-2">
+          <button type="submit" class="btn btn-primary px-4">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

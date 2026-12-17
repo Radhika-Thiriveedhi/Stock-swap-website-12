@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}B2B Excess Inventory Exchange{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/listings.css') }}">
+{% endblock %}
+
+{% block body_outer %}
+<section class="ss-hero py-5">
+  <div class="container py-2">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="ss-hero-kicker mb-3">
+          <i class="bi bi-arrow-left-right"></i> Verified B2B Surplus Trade Floor
+        </span>
+        <h1 class="display-5 fw-bold mb-3">
+          Move idle warehouse stock into real working capital.
+        </h1>
+        <p class="lead text-muted mb-4">
+          Businesses list surplus inventory with clear lot pricing. Trade buyers discover nearby batches through our Smart Stock Matching Engine, negotiate unit rates directly, and lock stock with atomic reservation protection.
+        </p>
+
+        <form action="{{ url_for('search.matching_listings') }}" method="get" class="ss-card p-3 mb-4">
+          <div class="row g-2">
+            <div class="col-sm-5">
+              <label class="form-label small fw-semibold text-muted mb-1">What stock do you need?</label>
+              <input type="text" name="q" class="form-control" placeholder="e.g. Notebooks, Cartons" required>
+            </div>
+            <div class="col-sm-3">
+              <label class="form-label small fw-semibold text-muted mb-1">Quantity</label>
+              <input type="number" name="quantity" class="form-control mono-num" placeholder="70" min="1">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold text-muted mb-1">City Hub</label>
+              <input type="text" name="location" class="form-control" placeholder="Pune, Mumbai...">
+            </div>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <div class="d-flex flex-wrap gap-2 small">
+              <span class="text-muted">Try:</span>
+              <a href="{{ url_for('search.matching_listings', q='Notebooks', quantity=70, location='Pune', max_price=28) }}" class="ss-badge ss-badge-neutral">70 Notebooks · Pune</a>
+              <a href="{{ url_for('search.matching_listings', q='Cartons', quantity=200, location='Mumbai') }}" class="ss-badge ss-badge-neutral">200 Cartons · Mumbai</a>
+            </div>
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="bi bi-sliders me-1"></i> Run Smart Match
+            </button>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-4 small text-muted">
+          <div><strong class="text-dark mono-num fs-5">{{ metrics.active_listings }}</strong> active surplus lots</div>
+          <div><strong class="text-dark mono-num fs-5">{{ metrics.verified_businesses }}</strong> verified businesses</div>
+          <div><strong class="text-dark mono-num fs-5">{{ metrics.gmv|currency }}</strong> matched trade volume</div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="ss-ledger-preview p-4">
+          <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+            <div>
+              <span class="ss-badge ss-badge-confirmed mb-1">Live Exchange Example</span>
+              <h5 class="mb-0 fw-bold">ABC Stationery Shop ↔ XYZ Book Store</h5>
+            </div>
+            <span class="font-mono small text-muted">TXN-2026-1610</span>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <div class="ss-card-warm p-3 h-100">
+                <div class="small text-muted">Opening Surplus Lot</div>
+                <div class="fw-bold mt-1">100 Notebooks</div>
+                <div class="small text-pine mt-1">Ask ₹26 / unit · Pune</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="ss-card-warm p-3 h-100">
+                <div class="small text-muted">Buyer Offer → Seller Counter</div>
+                <div class="fw-bold mt-1 mono-num">₹25 → ₹23 / unit</div>
+                <div class="small text-terra mt-1">70 units requested</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border rounded-3 p-3 bg-pine-soft">
+            <div class="row text-center g-2">
+              <div class="col-4">
+                <div class="small text-muted">Reserved</div>
+                <div class="fw-bold mono-num fs-5 text-pine">70</div>
+              </div>
+              <div class="col-4 border-start border-end">
+                <div class="small text-muted">Remaining Stock</div>
+                <div class="fw-bold mono-num fs-5">30</div>
+              </div>
+              <div class="col-4">
+                <div class="small text-muted">Agreed Value</div>
+                <div class="fw-bold mono-num fs-5 text-pine">₹1,610</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top small">
+            <span class="text-muted"><i class="bi bi-shield-check text-pine me-1"></i> Atomic inventory reservation prevents double-booking</span>
+            <a href="{{ url_for('listing.listings') }}" class="fw-semibold">Explore Live Lots →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">Fresh Surplus Lots on the Floor</h2>
+      <p class="text-muted mb-0">Direct B2B batches ready for quantity requests and price negotiation.</p>
+    </div>
+    <a href="{{ url_for('listing.listings') }}" class="btn btn-outline-primary">View All Listings</a>
+  </div>
+
+  <div class="row g-4">
+    {% for lst in featured_listings %}
+      <div class="col-md-6 col-lg-4">
+        <div class="ss-listing-card">
+          <div class="ss-listing-thumb">
+            {% if lst.product.image_path %}
+              <img src="{{ url_for('dashboard.serve_upload', folder='product_images', filename=lst.product.image_path) }}" alt="{{ lst.product.product_name }}">
+            {% else %}
+              <i class="bi {{ lst.product.category.icon_name }} fs-1 text-pine opacity-75"></i>
+            {% endif %}
+            {% if lst.discount_percent > 0 %}
+              <span class="ss-discount-tag">{{ lst.discount_percent }}% below MRP</span>
+            {% endif %}
+          </div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small text-muted">{{ lst.product.category.category_name }}</span>
+              {% if lst.business.is_verified %}
+                <span class="ss-badge ss-badge-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>
+              {% endif %}
+            </div>
+            <h5 class="fw-bold mb-1">
+              <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="text-dark">{{ lst.product.product_name }}</a>
+            </h5>
+            <div class="small text-muted mb-3">
+              <i class="bi bi-shop me-1"></i>{{ lst.business.business_name }} · {{ lst.location }}
+            </div>
+            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+              <div>
+                <div class="ss-price-tag">{{ lst.expected_price|currency }}<span class="fs-6 fw-normal text-muted"> / {{ lst.product.unit }}</span></div>
+                <div class="small text-muted mono-num">{{ lst.quantity }} {{ lst.product.unit }} available</div>
+              </div>
+              <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="btn btn-primary btn-sm px-3">Inspect Lot</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12 text-center py-5">
+        <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No listings" width="180" class="mb-3">
+        <p class="text-muted">No surplus listings published yet.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container pb-5">
+  <div class="ss-card-warm p-4 p-md-5">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-4">
+        <h3 class="fw-bold mb-2">Browse by Industry Category</h3>
+        <p class="text-muted mb-0">Filter overstock across stationery, packaging, industrial hardware, electronics, and hospitality supplies.</p>
+      </div>
+      <div class="col-lg-8">
+        <div class="row g-2">
+          {% for cat in categories %}
+            <div class="col-sm-6 col-md-4">
+              <a href="{{ url_for('listing.listings', category_id=cat.id) }}" class="ss-card p-3 d-flex align-items-center gap-2 text-dark h-100">
+                <i class="bi {{ cat.icon_name }} text-terra fs-5"></i>
+                <span class="small fw-semibold">{{ cat.category_name }}</span>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

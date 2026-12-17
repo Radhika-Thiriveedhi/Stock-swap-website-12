@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Admin · Exchange Monitor{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Exchange &amp; Reservation Monitor</h2>
+    <p class="small text-muted mb-0">Audit every buyer request, confirmed reservation, and settlement transaction.</p>
+  </div>
+  <form method="post" action="{{ url_for('admin.trigger_release_expired') }}">
+    <button type="submit" class="btn btn-primary btn-sm">Sweep &amp; Release Expired Holds</button>
+  </form>
+</div>
+
+<div class="ss-card overflow-hidden mb-4">
+  <div class="p-3 border-bottom fw-bold">Exchange Requests</div>
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Ref</th>
+          <th>Product</th>
+          <th>Buyer</th>
+          <th>Seller</th>
+          <th>Qty</th>
+          <th>Value</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests %}
+          <tr>
+            <td class="mono-num fw-semibold"><a href="{{ url_for('exchange.request_details', request_id=req.id) }}">{{ req.reference_code }}</a></td>
+            <td>{{ req.listing.product.product_name }}</td>
+            <td class="small">{{ req.buyer_business.business_name if req.buyer_business else req.buyer.name }}</td>
+            <td class="small">{{ req.seller_business.business_name if req.seller_business else req.seller.name }}</td>
+            <td class="mono-num">{{ req.requested_quantity }}</td>
+            <td class="mono-num fw-bold">{{ req.total_value|currency }}</td>
+            <td><span class="ss-badge ss-badge-{{ req.status }}">{{ req.status|title }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

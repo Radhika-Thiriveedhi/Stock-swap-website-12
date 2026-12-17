@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Product Catalog{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Product Catalog</h2>
+    <p class="text-muted small mb-0">Master SKUs registered under your business for surplus batch tracking.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('inventory.inventory_list') }}" class="btn btn-stone btn-sm">Warehouse Inventory</a>
+    <a href="{{ url_for('product.add_product') }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-plus-circle me-1"></i>Add Product</a>
+  </div>
+</div>
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Product &amp; SKU</th>
+          <th>Category</th>
+          <th>Unit</th>
+          <th>Reference MRP</th>
+          <th>Available Stock</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+          <tr>
+            <td>
+              <div class="fw-bold">{{ p.product_name }}</div>
+              <div class="small text-muted mono-num">{{ p.sku or '—' }}</div>
+            </td>
+            <td><span class="ss-badge ss-badge-neutral">{{ p.category.category_name }}</span></td>
+            <td>{{ p.unit }}</td>
+            <td class="mono-num">{{ p.reference_mrp|currency if p.reference_mrp else '—' }}</td>
+            <td class="mono-num fw-semibold text-pine">{{ p.total_available_stock }} {{ p.unit }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('product.product_details', product_id=p.id) }}" class="btn btn-sm btn-stone">Details</a>
+              <a href="{{ url_for('product.edit_product', product_id=p.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              No products registered yet. <a href="{{ url_for('product.add_product') }}">Add your first product</a>.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ product.product_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <span class="ss-badge ss-badge-neutral mb-2">{{ product.category.category_name }}</span>
+    <h2 class="fw-bold mb-0">{{ product.product_name }}</h2>
+    <div class="small text-muted mono-num">SKU: {{ product.sku }} · Unit: {{ product.unit }}</div>
+  </div>
+  {% if current_user.is_seller or current_user.is_admin %}
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('product.edit_product', product_id=product.id) }}" class="btn btn-stone btn-sm">Edit Product</a>
+      <a href="{{ url_for('inventory.add_inventory') }}" class="btn btn-primary btn-sm">Add Stock Batch</a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="ss-card p-3">
+      {% if product.image_path %}
+        <img src="{{ url_for('dashboard.serve_upload', folder='product_images', filename=product.image_path) }}" alt="{{ product.product_name }}" class="img-fluid rounded mb-3">
+      {% else %}
+        <div class="p-5 text-center bg-light rounded mb-3">
+          <i class="bi {{ product.category.icon_name }} fs-1 text-pine"></i>
+        </div>
+      {% endif %}
+      <p class="small text-muted mb-2">{{ product.description or 'No additional product description.' }}</p>
+      <div class="small"><strong>Reference MRP:</strong> <span class="mono-num">{{ product.reference_mrp|currency if product.reference_mrp else '—' }}</span></div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="ss-card p-4">
+      <h5 class="fw-bold mb-3">Warehouse Inventory Batches</h5>
+      <div class="table-responsive">
+        <table class="table ss-table">
+          <thead>
+            <tr>
+              <th>Batch</th>
+              <th>Location</th>
+              <th>Total</th>
+              <th>Available</th>
+              <th>Reserved</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in product.inventory_items %}
+              <tr>
+                <td class="mono-num fw-semibold">{{ inv.batch_code }}</td>
+                <td>{{ inv.warehouse_location or product.business.location }}</td>
+                <td class="mono-num">{{ inv.total_quantity }}</td>
+                <td class="mono-num text-pine fw-bold">{{ inv.available_quantity }}</td>
+                <td class="mono-num text-terra">{{ inv.reserved_quantity }}</td>
+                <td class="text-end">
+                  <a href="{{ url_for('listing.create_listing_view', inventory_id=inv.id) }}" class="btn btn-sm btn-outline-primary">List Surplus</a>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No stock batches recorded for this product yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Inventory History{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <span class="small text-muted mono-num">{{ item.batch_code }}</span>
+    <h2 class="fw-bold mb-1">Stock Ledger: {{ item.product.product_name }}</h2>
+    <p class="small text-muted mb-0">Available: <strong>{{ item.available_quantity }}</strong> · Reserved: <strong class="text-terra">{{ item.reserved_quantity }}</strong> · Completed: <strong>{{ item.completed_quantity }}</strong></p>
+  </div>
+  <a href="{{ url_for('inventory.inventory_list') }}" class="btn btn-stone btn-sm">Back to Inventory</a>
+</div>
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Movement</th>
+          <th>Delta</th>
+          <th>Available After</th>
+          <th>Reserved After</th>
+          <th>Reference</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for mv in movements %}
+          <tr>
+            <td class="small text-muted">{{ mv.created_at|format_datetime }}</td>
+            <td><span class="ss-badge ss-badge-{{ mv.movement_type }}">{{ mv.movement_type|title }}</span></td>
+            <td class="mono-num fw-bold {% if mv.quantity_delta > 0 %}text-pine{% elif mv.quantity_delta < 0 %}text-terra{% endif %}">
+              {{ '%+d'|format(mv.quantity_delta) }}
+            </td>
+            <td class="mono-num">{{ mv.available_after }}</td>
+            <td class="mono-num">{{ mv.reserved_after }}</td>
+            <td class="mono-num small">{{ mv.reference or '—' }}</td>
+            <td class="small text-muted">{{ mv.note or '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center py-4 text-muted">No stock movements recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

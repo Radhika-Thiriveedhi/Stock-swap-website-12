@@ -1,0 +1,51 @@
+.ss-listing-card {
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.ss-listing-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ss-border-strong);
+  box-shadow: 0 10px 24px rgba(31, 29, 25, 0.08);
+}
+
+.ss-listing-thumb {
+  height: 155px;
+  background: linear-gradient(135deg, #EFEAE0 0%, #E7DFD1 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.ss-listing-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ss-discount-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: var(--ss-terra);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.76rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+}
+
+.ss-price-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ss-pine-dark);
+}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Platform Trade Overview{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">StockSwap Trade Overview</h2>
+    <p class="text-muted small mb-0">Live marketplace liquidity, active surplus inventory, and settled B2B exchanges.</p>
+  </div>
+  <a href="{{ url_for('dashboard.home_dashboard') }}" class="btn btn-primary btn-sm">My Role Dashboard</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Active Listings</div>
+      <div class="fs-3 fw-bold mono-num mt-1">{{ metrics.active_listings }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Verified Businesses</div>
+      <div class="fs-3 fw-bold mono-num mt-1 text-pine">{{ metrics.verified_businesses }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Units Exchanged</div>
+      <div class="fs-3 fw-bold mono-num mt-1">{{ metrics.units_exchanged }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Confirmed Trade Volume</div>
+      <div class="fs-3 fw-bold mono-num mt-1 text-terra">{{ metrics.gmv|currency }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="ss-card p-4">
+  <h5 class="fw-bold mb-3">Recent Confirmed &amp; Completed Exchanges</h5>
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Product</th>
+          <th>Seller</th>
+          <th>Buyer</th>
+          <th>Qty</th>
+          <th>Total Value</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for txn in recent_transactions %}
+          <tr>
+            <td class="mono-num fw-semibold">{{ txn.transaction_code }}</td>
+            <td>{{ txn.listing.product.product_name if txn.listing and txn.listing.product else '—' }}</td>
+            <td>{{ txn.seller_business.business_name if txn.seller_business else txn.seller.name }}</td>
+            <td>{{ txn.buyer_business.business_name if txn.buyer_business else txn.buyer.name }}</td>
+            <td class="mono-num">{{ txn.final_quantity }}</td>
+            <td class="mono-num fw-bold">{{ txn.total_amount|currency }}</td>
+            <td><span class="ss-badge ss-badge-{{ txn.status }}">{{ txn.status|replace('_', ' ')|title }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No transactions recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

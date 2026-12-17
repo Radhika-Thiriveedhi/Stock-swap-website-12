@@ -1,0 +1,55 @@
+.ss-auth-wrapper {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  align-items: center;
+  padding: 2.5rem 0;
+}
+
+.ss-auth-card {
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 14px 32px rgba(31, 29, 25, 0.06);
+}
+
+.ss-auth-aside {
+  background: linear-gradient(155deg, #1E5631 0%, #163E23 68%, #2E4B35 100%);
+  color: #F6F3EC;
+  padding: 2.5rem;
+}
+
+.ss-auth-aside h2,
+.ss-auth-aside h3 {
+  color: #FFFFFF;
+}
+
+.ss-demo-btn {
+  border: 1px solid var(--ss-border);
+  background-color: var(--ss-bg);
+  color: var(--ss-ink);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.82rem;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.ss-demo-btn:hover {
+  border-color: var(--ss-pine);
+  background-color: var(--ss-pine-soft);
+}
+
+.ss-role-pill {
+  border: 1.5px solid var(--ss-border);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: #FFFFFF;
+}
+
+.ss-role-pill:has(input:checked) {
+  border-color: var(--ss-pine);
+  background-color: var(--ss-pine-soft);
+}

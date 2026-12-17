@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Register Business Account{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="ss-auth-wrapper">
+  <div class="row justify-content-center w-100 mx-0">
+    <div class="col-lg-10">
+      <div class="ss-auth-card p-4 p-lg-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom">
+          <div>
+            <h2 class="fw-bold mb-1">Register Your Business on StockSwap</h2>
+            <p class="text-muted small mb-0">Create your operator credentials and organization profile in one step.</p>
+          </div>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-stone btn-sm">Already registered? Sign In</a>
+        </div>
+
+        <form method="post" action="{{ url_for('auth.register') }}">
+          <div class="mb-4">
+            <label class="form-label fw-semibold small d-block mb-2">Choose Your Primary Trade Role</label>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="ss-role-pill d-flex align-items-start gap-3 w-100">
+                  <input type="radio" name="role" value="seller" class="form-check-input mt-1" {% if form_data.get('role', 'seller') == 'seller' %}checked{% endif %}>
+                  <div>
+                    <div class="fw-bold">Business Owner / Seller</div>
+                    <div class="small text-muted">List surplus inventory lots, manage warehouse stock, and respond to buyer offers.</div>
+                  </div>
+                </label>
+              </div>
+              <div class="col-md-6">
+                <label class="ss-role-pill d-flex align-items-start gap-3 w-100">
+                  <input type="radio" name="role" value="buyer" class="form-check-input mt-1" {% if form_data.get('role') == 'buyer' %}checked{% endif %}>
+                  <div>
+                    <div class="fw-bold">Business Buyer</div>
+                    <div class="small text-muted">Discover verified excess stock via Smart Match, negotiate rates, and procure bulk lots.</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Contact Full Name *</label>
+              <input type="text" name="name" class="form-control" value="{{ form_data.get('name', '') }}" placeholder="e.g. Rajesh Kulkarni" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Work Email *</label>
+              <input type="email" name="email" class="form-control" value="{{ form_data.get('email', '') }}" placeholder="ops@yourbusiness.in" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Phone Number</label>
+              <input type="text" name="phone" class="form-control" value="{{ form_data.get('phone', '') }}" placeholder="+91 98XXX XXXXX">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Registered Business Name *</label>
+              <input type="text" name="business_name" class="form-control" value="{{ form_data.get('business_name', '') }}" placeholder="e.g. ABC Stationery Shop" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">Business Type *</label>
+              <select name="business_type" class="form-select">
+                {% for btype in ['Wholesaler', 'Manufacturer', 'Retailer', 'Distributor', 'Importer', 'Warehouse'] %}
+                  <option value="{{ btype }}" {% if form_data.get('business_type') == btype %}selected{% endif %}>{{ btype }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">City / Hub Location *</label>
+              <input type="text" name="location" class="form-control" value="{{ form_data.get('location', '') }}" placeholder="e.g. Pune, Maharashtra" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small">GST / Tax ID (Optional)</label>
+              <input type="text" name="gst_number" class="form-control mono-num" value="{{ form_data.get('gst_number', '') }}" placeholder="27AABCA4512R1Z8">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Password (min 6 characters) *</label>
+              <input type="password" name="password" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Confirm Password *</label>
+              <input type="password" name="confirm_password" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex justify-content-end gap-2">
+            <button type="submit" class="btn btn-primary px-4 py-2">Create Business Account</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

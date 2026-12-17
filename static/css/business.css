@@ -1,0 +1,25 @@
+.ss-business-banner {
+  background: linear-gradient(125deg, #2A2621 0%, #3E342A 60%, #1E5631 100%);
+  color: #FAF7F2;
+  border-radius: 16px;
+  padding: 2rem;
+}
+
+.ss-business-banner h1,
+.ss-business-banner h2 {
+  color: #FFFFFF;
+}
+
+.ss-avatar-monogram {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background-color: var(--ss-terra);
+  color: #FFFFFF;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

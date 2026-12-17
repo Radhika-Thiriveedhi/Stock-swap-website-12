@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ business.business_name }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/business.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/listings.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="ss-business-banner mb-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="ss-avatar-monogram">{{ business.business_name[:2]|upper }}</div>
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h2 class="fw-bold mb-0">{{ business.business_name }}</h2>
+          <span class="ss-badge ss-badge-{{ business.verification_status }}">
+            {% if business.is_verified %}<i class="bi bi-patch-check-fill"></i>{% endif %}
+            {{ business.verification_status|title }}
+          </span>
+        </div>
+        <div class="small opacity-75">{{ business.business_type }} · {{ business.location }}</div>
+      </div>
+    </div>
+    <div class="small text-md-end opacity-75">
+      <div>Member since {{ business.created_at|format_date }}</div>
+      {% if business.gst_number %}<div class="mono-num">GSTIN: {{ business.gst_number }}</div>{% endif %}
+    </div>
+  </div>
+  {% if business.description %}
+    <p class="mt-3 mb-0 opacity-75">{{ business.description }}</p>
+  {% endif %}
+</div>
+
+<h4 class="fw-bold mb-3">Active Surplus Listings from {{ business.business_name }}</h4>
+<div class="row g-4">
+  {% for lst in listings %}
+    <div class="col-md-6 col-lg-4">
+      <div class="ss-listing-card p-3">
+        <span class="small text-muted">{{ lst.product.category.category_name }}</span>
+        <h5 class="fw-bold mt-1 mb-1">
+          <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="text-dark">{{ lst.product.product_name }}</a>
+        </h5>
+        <div class="small text-muted mb-3">{{ lst.condition }} · {{ lst.quantity }} {{ lst.product.unit }}</div>
+        <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+          <span class="ss-price-tag">{{ lst.expected_price|currency }}<span class="fs-6 fw-normal text-muted">/{{ lst.product.unit }}</span></span>
+          <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="btn btn-sm btn-primary">Inspect Lot</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12">
+      <div class="ss-card p-4 text-center text-muted">No active listings from this business right now.</div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

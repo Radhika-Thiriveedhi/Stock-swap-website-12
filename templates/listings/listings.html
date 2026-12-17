@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Surplus Marketplace{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/listings.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+  <div>
+    <h2 class="fw-bold mb-1">Excess Inventory Marketplace</h2>
+    <p class="text-muted small mb-0">Inspect verified B2B stock batches, compare unit discounts, or run Smart Stock Match.</p>
+  </div>
+  <a href="{{ url_for('search.matching_listings') }}" class="btn btn-terra btn-sm px-3">
+    <i class="bi bi-sliders me-1"></i>Open Smart Stock Match
+  </a>
+</div>
+
+<form method="get" class="ss-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold mb-1">Search SKU / Product</label>
+      <input type="text" name="q" class="form-control form-control-sm" value="{{ filters.q }}" placeholder="Notebooks, cartons...">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold mb-1">Category</label>
+      <select name="category_id" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if filters.category_id == cat.id %}selected{% endif %}>{{ cat.category_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">City Hub</label>
+      <input type="text" name="location" class="form-control form-control-sm" value="{{ filters.location }}" placeholder="Pune, Mumbai">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">Condition</label>
+      <select name="condition" class="form-select form-select-sm">
+        <option value="">Any Condition</option>
+        {% for cond in conditions %}
+          <option value="{{ cond }}" {% if filters.condition == cond %}selected{% endif %}>{{ cond }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <select name="sort" class="form-select form-select-sm">
+        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest</option>
+        <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Lowest Price</option>
+        <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Highest Price</option>
+        <option value="quantity_desc" {% if filters.sort == 'quantity_desc' %}selected{% endif %}>Largest Lot</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm px-3">Filter</button>
+    </div>
+  </div>
+</form>
+
+<div class="row g-4">
+  {% for lst in listings %}
+    <div class="col-md-6 col-lg-4">
+      <div class="ss-listing-card">
+        <div class="ss-listing-thumb">
+          {% if lst.product.image_path %}
+            <img src="{{ url_for('dashboard.serve_upload', folder='product_images', filename=lst.product.image_path) }}" alt="{{ lst.product.product_name }}">
+          {% else %}
+            <i class="bi {{ lst.product.category.icon_name }} fs-1 text-pine opacity-75"></i>
+          {% endif %}
+          {% if lst.discount_percent > 0 %}
+            <span class="ss-discount-tag">{{ lst.discount_percent }}% off MSRP</span>
+          {% endif %}
+        </div>
+        <div class="p-3 d-flex flex-column flex-grow-1">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small text-muted">{{ lst.condition }}</span>
+            {% if lst.business.is_verified %}
+              <span class="ss-badge ss-badge-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>
+            {% else %}
+              <span class="ss-badge ss-badge-pending">Pending Verify</span>
+            {% endif %}
+          </div>
+          <h5 class="fw-bold mb-1">
+            <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="text-dark">{{ lst.product.product_name }}</a>
+          </h5>
+          <div class="small text-muted mb-3">
+            <a href="{{ url_for('business.business_details', business_id=lst.business.id) }}" class="text-muted">{{ lst.business.business_name }}</a> · {{ lst.location }}
+          </div>
+          <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+            <div>
+              <div class="ss-price-tag">{{ lst.expected_price|currency }}<span class="fs-6 fw-normal text-muted"> / {{ lst.product.unit }}</span></div>
+              <div class="small text-muted mono-num">{{ lst.quantity }} {{ lst.product.unit }} left · MOQ {{ lst.min_order_quantity }}</div>
+            </div>
+            <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="btn btn-primary btn-sm">View Lot</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12 text-center py-5">
+      <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="Empty" width="160" class="mb-3">
+      <h5 class="fw-bold">No surplus lots matched those filters</h5>
+      <p class="text-muted small">Try clearing a filter or running Smart Stock Match for partial-lot alternatives.</p>
+      <a href="{{ url_for('listing.listings') }}" class="btn btn-stone btn-sm">Reset Filters</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

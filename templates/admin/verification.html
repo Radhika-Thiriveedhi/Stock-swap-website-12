@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Admin · Business Verification{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-1">Business Verification Queue</h2>
+  <p class="small text-muted mb-0">Inspect submitted trade licenses, GSTINs, and approve or reject organization profiles.</p>
+</div>
+
+<div class="ss-card p-4 mb-4">
+  <h5 class="fw-bold mb-3">Pending Review ({{ pending|length }})</h5>
+  {% for biz in pending %}
+    <div class="p-3 rounded border mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h6 class="fw-bold mb-1">{{ biz.business_name }} <span class="ss-badge ss-badge-pending ms-1">Pending</span></h6>
+        <div class="small text-muted">{{ biz.business_type }} · {{ biz.location }} · GSTIN: <span class="mono-num">{{ biz.gst_number or 'Not provided' }}</span></div>
+        <div class="small text-muted">Owner: {{ biz.owner.name }} ({{ biz.owner.email }})</div>
+        {% if biz.document_path %}
+          <a href="{{ url_for('dashboard.serve_upload', folder='business_documents', filename=biz.document_path) }}" target="_blank" class="small fw-semibold">Inspect Uploaded Proof →</a>
+        {% endif %}
+      </div>
+      <form method="post" action="{{ url_for('admin.verify_business_view', business_id=biz.id) }}" class="d-flex flex-wrap gap-2 align-items-center">
+        <input type="text" name="notes" class="form-control form-control-sm" placeholder="Verification note..." style="width: 200px;">
+        <button type="submit" name="status" value="verified" class="btn btn-sm btn-primary">Approve &amp; Verify</button>
+        <button type="submit" name="status" value="rejected" class="btn btn-sm btn-outline-danger">Reject</button>
+      </form>
+    </div>
+  {% else %}
+    <p class="text-muted small mb-0">No businesses are currently awaiting verification.</p>
+  {% endfor %}
+</div>
+
+<div class="ss-card p-4">
+  <h5 class="fw-bold mb-3">Reviewed Businesses</h5>
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Business</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for biz in reviewed %}
+          <tr>
+            <td class="fw-semibold">{{ biz.business_name }}</td>
+            <td class="small">{{ biz.location }}</td>
+            <td><span class="ss-badge ss-badge-{{ biz.verification_status }}">{{ biz.verification_status|title }}</span></td>
+            <td class="small text-muted">{{ biz.verification_notes or '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Smart Stock Matches{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="ss-card p-4 mb-4">
+  <form id="smartMatchForm" method="get" action="{{ url_for('search.matching_listings') }}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Product / Keyword</label>
+        <input type="text" name="q" class="form-control" value="{{ params.q }}" placeholder="Notebooks, Cartons...">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Category</label>
+        <select name="category_id" class="form-select">
+          <option value="">All</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if params.category_id == cat.id %}selected{% endif %}>{{ cat.category_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Needed Qty</label>
+        <input type="number" name="quantity" min="1" class="form-control mono-num" value="{{ params.quantity or '' }}" placeholder="70">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">City Hub</label>
+        <input type="text" name="location" class="form-control" value="{{ params.location }}" placeholder="Pune">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Max Price (₹)</label>
+        <input type="number" step="0.01" name="max_price" class="form-control mono-num" value="{{ params.max_price or '' }}" placeholder="25">
+      </div>
+      <div class="col-md-1 d-grid">
+        <button type="submit" class="btn btn-primary">Match</button>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top small">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="verified_only" value="1" id="verifiedOnlyFilter" {% if params.verified_only %}checked{% endif %}>
+        <label class="form-check-label" for="verifiedOnlyFilter">Verified businesses only</label>
+      </div>
+      <span class="text-muted"><strong class="text-dark mono-num">{{ matches|length }}</strong> ranked surplus matches</span>
+    </div>
+  </form>
+</div>
+
+{% if split_plan %}
+  <div class="ss-card-warm p-4 mb-4 border-start border-4" style="border-color: var(--ss-terra) !important;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <div>
+        <span class="ss-badge ss-badge-terra mb-1">Combined Multi-Supplier Plan</span>
+        <h5 class="fw-bold mb-0">No single lot holds {{ split_plan.requested_quantity }} units — combine {{ split_plan.lots|length }} matched lots ({{ split_plan.coverage_pct }}% coverage)</h5>
+      </div>
+      <div class="text-end mono-num">
+        <div class="small text-muted">Blended Rate: <strong>{{ split_plan.blended_unit_price|currency }}/unit</strong></div>
+        <div class="fw-bold text-pine">Est. Total: {{ split_plan.estimated_total|currency }}</div>
+      </div>
+    </div>
+    <div class="row g-2 mt-2">
+      {% for lot in split_plan.lots %}
+        <div class="col-md-4">
+          <div class="ss-card p-3 small h-100">
+            <div class="fw-bold">{{ lot.listing.business.business_name }}</div>
+            <div class="text-muted">{{ lot.listing.location }}</div>
+            <div class="mt-2 mono-num">Take <strong>{{ lot.take_quantity }}</strong> @ {{ lot.listing.expected_price|currency }} = {{ lot.subtotal|currency }}</div>
+            {% if current_user.is_authenticated and current_user.is_buyer %}
+              <a href="{{ url_for('exchange.create_request', listing_id=lot.listing.id, quantity=lot.take_quantity) }}" class="btn btn-sm btn-outline-primary mt-2 w-100">Request {{ lot.take_quantity }} Units</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="d-flex flex-column gap-3">
+  {% for m in matches %}
+    {% set lst = m.listing %}
+    <div class="ss-match-card {% if m.total_score >= 82 %}top-match{% endif %}">
+      <div class="row align-items-center g-3">
+        <div class="col-auto">
+          <div class="ss-score-ring" style="--score: {{ m.total_score }};">
+            <div class="ss-score-ring-inner">
+              <span class="fw-bold mono-num text-pine" style="font-size: 1rem;">{{ m.total_score|int }}</span>
+              <span style="font-size: 0.62rem;" class="text-muted">SCORE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="ss-badge {% if m.grade == 'Top Match' %}ss-badge-confirmed{% elif m.grade == 'Strong Fit' %}ss-badge-pending{% else %}ss-badge-neutral{% endif %}">{{ m.grade }}</span>
+            {% if lst.business.is_verified %}
+              <span class="ss-badge ss-badge-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>
+            {% endif %}
+            <span class="small text-muted mono-num">{{ lst.listing_code }}</span>
+          </div>
+          <h5 class="fw-bold mb-1">
+            <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="text-dark">{{ lst.product.product_name }}</a>
+          </h5>
+          <div class="small text-muted mb-2">
+            {{ lst.business.business_name }} · {{ lst.location }}
+            {% if m.distance_km is not none %} · <span class="mono-num">{{ m.distance_km }} km</span>{% endif %}
+            · {{ lst.condition }}
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for reason in m.reasons %}
+              <span class="ss-badge ss-badge-neutral">{{ reason }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="col-md-auto text-md-end">
+          <div class="ss-price-tag fs-4 text-pine mono-num">{{ lst.expected_price|currency }}<span class="fs-6 fw-normal text-muted">/{{ lst.product.unit }}</span></div>
+          <div class="small text-muted mono-num mb-2">{{ lst.quantity }} {{ lst.product.unit }} available</div>
+          <div class="d-flex gap-2 justify-content-md-end">
+            <button type="button" class="btn btn-sm btn-stone" data-toggle-breakdown="bd-{{ lst.id }}">Score Breakdown</button>
+            {% if current_user.is_authenticated and current_user.is_buyer %}
+              <a href="{{ url_for('exchange.create_request', listing_id=lst.id, quantity=params.quantity or lst.min_order_quantity) }}" class="btn btn-sm btn-primary px-3">Request Stock</a>
+            {% else %}
+              <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="btn btn-sm btn-primary px-3">Inspect Lot</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div id="bd-{{ lst.id }}" class="d-none mt-3 pt-3 border-top">
+        <div class="row g-3 small">
+          <div class="col-md">
+            <div class="d-flex justify-content-between"><span>Relevance</span><strong class="mono-num">{{ m.breakdown.relevance }}/35</strong></div>
+            <div class="ss-factor-bar mt-1"><div class="ss-factor-fill" style="width: {{ (m.breakdown.relevance / 35 * 100)|round }}%"></div></div>
+          </div>
+          <div class="col-md">
+            <div class="d-flex justify-content-between"><span>Quantity Fit</span><strong class="mono-num">{{ m.breakdown.quantity }}/25</strong></div>
+            <div class="ss-factor-bar mt-1"><div class="ss-factor-fill" style="width: {{ (m.breakdown.quantity / 25 * 100)|round }}%"></div></div>
+          </div>
+          <div class="col-md">
+            <div class="d-flex justify-content-between"><span>Location</span><strong class="mono-num">{{ m.breakdown.location }}/15</strong></div>
+            <div class="ss-factor-bar mt-1"><div class="ss-factor-fill" style="width: {{ (m.breakdown.location / 15 * 100)|round }}%"></div></div>
+          </div>
+          <div class="col-md">
+            <div class="d-flex justify-content-between"><span>Price Fit</span><strong class="mono-num">{{ m.breakdown.price }}/15</strong></div>
+            <div class="ss-factor-bar mt-1"><div class="ss-factor-fill" style="width: {{ (m.breakdown.price / 15 * 100)|round }}%"></div></div>
+          </div>
+          <div class="col-md">
+            <div class="d-flex justify-content-between"><span>Condition/Trust</span><strong class="mono-num">{{ m.breakdown.condition }}/10</strong></div>
+            <div class="ss-factor-bar mt-1"><div class="ss-factor-fill" style="width: {{ (m.breakdown.condition / 10 * 100)|round }}%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="ss-card p-5 text-center">
+      <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No matches" width="160" class="mb-3">
+      <h5 class="fw-bold">No matching surplus listings found</h5>
+      <p class="text-muted small mb-3">Try broadening the keyword or clearing the max-price ceiling.</p>
+      <a href="{{ url_for('listing.listings') }}" class="btn btn-primary btn-sm">Browse All Lots</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/stock_matching.js') }}"></script>
+{% endblock %}

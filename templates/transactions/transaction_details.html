@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Transaction {{ txn.transaction_code }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="mono-num small text-muted">{{ txn.transaction_code }}</span>
+      <span class="ss-badge ss-badge-{{ txn.status }}">{{ txn.status|replace('_', ' ')|title }}</span>
+    </div>
+    <h2 class="fw-bold mb-0">{{ txn.listing.product.product_name }}</h2>
+  </div>
+  <a href="{{ url_for('transaction.exchange_confirmation', transaction_id=txn.id) }}" class="btn btn-stone btn-sm">
+    <i class="bi bi-printer me-1"></i>Printable Confirmation Slip
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="ss-card p-4">
+      <h5 class="fw-bold mb-3">Settlement Breakdown</h5>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-4">
+          <div class="ss-card-warm p-3">
+            <div class="small text-muted">Final Quantity</div>
+            <div class="fs-4 fw-bold mono-num">{{ txn.final_quantity }}</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="ss-card-warm p-3">
+            <div class="small text-muted">Agreed Unit Price</div>
+            <div class="fs-4 fw-bold mono-num">{{ txn.final_price|currency }}</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="ss-card-warm p-3">
+            <div class="small text-muted">Total Agreed Value</div>
+            <div class="fs-4 fw-bold mono-num text-pine">{{ txn.total_amount|currency }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 small pt-3 border-top">
+        <div class="col-sm-6">
+          <div class="text-muted">Seller Business</div>
+          <div class="fw-bold">{{ txn.seller_business.business_name if txn.seller_business else txn.seller.name }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div class="text-muted">Buyer Business</div>
+          <div class="fw-bold">{{ txn.buyer_business.business_name if txn.buyer_business else txn.buyer.name }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div class="text-muted">Confirmed At</div>
+          <div>{{ txn.confirmed_at|format_datetime }}</div>
+        </div>
+        <div class="col-sm-6">
+          <div class="text-muted">Remaining Seller Lot Stock</div>
+          <div class="mono-num fw-semibold">{{ txn.listing.quantity }} {{ txn.listing.product.unit }}</div>
+        </div>
+      </div>
+
+      {% if txn.document_path %}
+        <div class="mt-3 pt-3 border-top">
+          <a href="{{ url_for('dashboard.serve_upload', folder='exchange_documents', filename=txn.document_path) }}" target="_blank" class="btn btn-sm btn-stone">
+            <i class="bi bi-file-earmark-text me-1"></i>View Dispatch / Delivery Document
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="ss-card p-4">
+      <h5 class="fw-bold mb-3">Fulfillment Actions</h5>
+      {% if txn.status in ('confirmed', 'in_transit') %}
+        <form method="post" action="{{ url_for('transaction.update_status', transaction_id=txn.id) }}" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Upload Challan / Invoice / POD (Optional)</label>
+            <input type="file" name="document" class="form-control form-control-sm">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Logistics / Handover Notes</label>
+            <textarea name="notes" rows="2" class="form-control form-control-sm" placeholder="LR number, vehicle info, or receipt remarks...">{{ txn.notes or '' }}</textarea>
+          </div>
+          <div class="d-grid gap-2">
+            {% if txn.status == 'confirmed' and (current_user.id == txn.seller_id or current_user.is_admin) %}
+              <button type="submit" name="status" value="in_transit" class="btn btn-terra">Mark Stock Dispatched (In Transit)</button>
+            {% endif %}
+            <button type="submit" name="status" value="completed" class="btn btn-primary">Confirm Handover Completed</button>
+            <button type="submit" name="status" value="cancelled" class="btn btn-outline-danger btn-sm" data-confirm="Cancel this transaction and release reserved stock back to available inventory?">Cancel &amp; Release Stock Reservation</button>
+          </div>
+        </form>
+      {% else %}
+        <div class="small text-muted">
+          Transaction is finalized with status <strong>{{ txn.status|title }}</strong>.
+          {% if txn.notes %}<div class="mt-2 p-2 bg-light rounded border">{{ txn.notes }}</div>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

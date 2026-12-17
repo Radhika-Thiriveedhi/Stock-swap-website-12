@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Warehouse Inventory{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/inventory.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Warehouse Surplus Inventory</h2>
+    <p class="text-muted small mb-0">Track total, available, reserved, and completed quantities across every batch.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('product.list_products') }}" class="btn btn-stone btn-sm">Products</a>
+    <a href="{{ url_for('inventory.add_inventory') }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-plus-circle me-1"></i>Add Stock Batch</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Total Registered</div>
+      <div class="fs-3 fw-bold mono-num mt-1">{{ summary.total_units }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Available Unreserved</div>
+      <div class="fs-3 fw-bold mono-num mt-1 text-pine">{{ summary.available_units }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Reserved in Deals</div>
+      <div class="fs-3 fw-bold mono-num mt-1 text-terra">{{ summary.reserved_units }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="ss-kpi-card">
+      <div class="small text-muted">Completed Handover</div>
+      <div class="fs-3 fw-bold mono-num mt-1">{{ summary.completed_units }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Batch &amp; Product</th>
+          <th>Warehouse</th>
+          <th>Available / Total</th>
+          <th>Reserved</th>
+          <th>Allocation Bar</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in items %}
+          {% set tot = inv.total_quantity if inv.total_quantity > 0 else 1 %}
+          {% set avail_pct = (inv.available_quantity / tot * 100)|round(1) %}
+          {% set res_pct = (inv.reserved_quantity / tot * 100)|round(1) %}
+          {% set done_pct = (inv.completed_quantity / tot * 100)|round(1) %}
+          <tr>
+            <td>
+              <div class="fw-bold">{{ inv.product.product_name }}</div>
+              <div class="small text-muted mono-num">{{ inv.batch_code }} · {{ inv.product.unit }}</div>
+            </td>
+            <td class="small">{{ inv.warehouse_location or inv.business.location }}</td>
+            <td class="mono-num">
+              <strong class="text-pine">{{ inv.available_quantity }}</strong> / {{ inv.total_quantity }}
+            </td>
+            <td class="mono-num text-terra fw-semibold">{{ inv.reserved_quantity }}</td>
+            <td style="min-width: 140px;">
+              <div class="ss-stock-meter" title="Green: Available | Terracotta: Reserved | Grey: Completed">
+                <div class="ss-stock-meter-avail" style="width: {{ avail_pct }}%"></div>
+                <div class="ss-stock-meter-res" style="width: {{ res_pct }}%"></div>
+                <div class="ss-stock-meter-done" style="width: {{ done_pct }}%"></div>
+              </div>
+              <div class="small text-muted mt-1">{{ inv.unlisted_available_quantity }} unlisted</div>
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('inventory.inventory_history', inventory_id=inv.id) }}" class="btn btn-sm btn-stone" title="Movement History"><i class="bi bi-clock-history"></i></a>
+              <a href="{{ url_for('inventory.edit_inventory', inventory_id=inv.id) }}" class="btn btn-sm btn-stone">Adjust</a>
+              {% if inv.unlisted_available_quantity > 0 %}
+                <a href="{{ url_for('listing.create_listing_view', inventory_id=inv.id) }}" class="btn btn-sm btn-outline-primary">List</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              No inventory batches yet. <a href="{{ url_for('inventory.add_inventory') }}">Register surplus stock</a>.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+.ss-workspace {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.ss-sidebar {
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 14px;
+  padding: 1rem;
+  position: sticky;
+  top: 82px;
+}
+
+.ss-sidebar-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ss-ink-soft);
+  padding: 0.5rem 0.75rem 0.25rem;
+}
+
+.ss-sidebar-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 9px;
+  color: var(--ss-ink-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+}
+
+.ss-sidebar-link:hover {
+  background-color: var(--ss-surface-alt);
+  color: var(--ss-ink);
+}
+
+.ss-sidebar-link.active {
+  background-color: var(--ss-pine-soft);
+  color: var(--ss-pine-dark);
+}
+
+.ss-kpi-card {
+  background-color: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 14px;
+  padding: 1.15rem 1.25rem;
+  position: relative;
+}
+
+.ss-kpi-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+.ss-chart-box {
+  position: relative;
+  height: 265px;
+}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Exchange Requests{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Exchange Requests</h2>
+    <p class="text-muted small mb-0">Track requested quantities, counter-offers, and confirmed stock reservations.</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if current_user.is_seller %}
+      <a href="{{ url_for('exchange.incoming_requests') }}" class="btn btn-primary btn-sm">Incoming Desk</a>
+    {% elif current_user.is_buyer %}
+      <a href="{{ url_for('exchange.outgoing_requests') }}" class="btn btn-primary btn-sm">Outgoing Desk</a>
+    {% endif %}
+    <a href="{{ url_for('transaction.transactions_list') }}" class="btn btn-stone btn-sm">Transactions</a>
+  </div>
+</div>
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Ref</th>
+          <th>Product &amp; Counterparty</th>
+          <th>Quantity</th>
+          <th>Current Rate</th>
+          <th>Total Value</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests %}
+          <tr>
+            <td class="mono-num fw-semibold">{{ req.reference_code }}</td>
+            <td>
+              <div class="fw-bold">{{ req.listing.product.product_name }}</div>
+              <div class="small text-muted">
+                {% if current_user.id == req.seller_id %}
+                  Buyer: {{ req.buyer_business.business_name if req.buyer_business else req.buyer.name }}
+                {% else %}
+                  Seller: {{ req.seller_business.business_name if req.seller_business else req.seller.name }}
+                {% endif %}
+              </div>
+            </td>
+            <td class="mono-num">{{ req.requested_quantity }} {{ req.listing.product.unit }}</td>
+            <td class="mono-num">{{ req.effective_price|currency }}</td>
+            <td class="mono-num fw-bold">{{ req.total_value|currency }}</td>
+            <td><span class="ss-badge ss-badge-{{ req.status }}">{{ req.status|title }}</span></td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('exchange.request_details', request_id=req.id) }}" class="btn btn-sm btn-stone">Details</a>
+              <a href="{{ url_for('negotiation.negotiation_room', request_id=req.id) }}" class="btn btn-sm btn-outline-primary">Negotiation</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center py-5 text-muted">No exchange requests found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

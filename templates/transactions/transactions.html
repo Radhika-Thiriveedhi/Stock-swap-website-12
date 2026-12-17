@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Transactions Ledger{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Exchange Transactions</h2>
+    <p class="text-muted small mb-0">Confirmed stock reservations, dispatch status, and finalized trade slips.</p>
+  </div>
+  <a href="{{ url_for('report.export_csv', report_type='transactions') }}" class="btn btn-stone btn-sm"><i class="bi bi-download me-1"></i>Export CSV</a>
+</div>
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Txn Code</th>
+          <th>Product</th>
+          <th>Seller</th>
+          <th>Buyer</th>
+          <th>Qty × Unit Price</th>
+          <th>Total Agreed Value</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for txn in transactions %}
+          <tr>
+            <td class="mono-num fw-bold">{{ txn.transaction_code }}</td>
+            <td>{{ txn.listing.product.product_name if txn.listing and txn.listing.product else '—' }}</td>
+            <td class="small">{{ txn.seller_business.business_name if txn.seller_business else txn.seller.name }}</td>
+            <td class="small">{{ txn.buyer_business.business_name if txn.buyer_business else txn.buyer.name }}</td>
+            <td class="mono-num">{{ txn.final_quantity }} × {{ txn.final_price|currency }}</td>
+            <td class="mono-num fw-bold text-pine">{{ txn.total_amount|currency }}</td>
+            <td><span class="ss-badge ss-badge-{{ txn.status }}">{{ txn.status|replace('_', ' ')|title }}</span></td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('transaction.exchange_confirmation', transaction_id=txn.id) }}" class="btn btn-sm btn-stone">Slip</a>
+              <a href="{{ url_for('transaction.transaction_details', transaction_id=txn.id) }}" class="btn btn-sm btn-primary">Manage</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center py-5 text-muted">No confirmed transactions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+from models.category import Category
+from models.product import Product
+from tests.conftest import login_as
+
+
+def test_seller_can_create_edit_and_delete_product(client, seller_user):
+    cat = Category.query.first()
+    login_as(client, "seller@abc.in", "Seller@123")
+
+    create_resp = client.post(
+        "/products/add",
+        data={
+            "product_name": "A4 Copier Reams",
+            "sku": "A4-500",
+            "category_id": cat.id,
+            "unit": "reams",
+            "reference_mrp": "280",
+            "description": "75 GSM bright white office paper",
+        },
+        follow_redirects=True,
+    )
+    assert create_resp.status_code == 200
+    prod = Product.query.filter_by(sku="A4-500").first()
+    assert prod is not None
+
+    edit_resp = client.post(
+        f"/products/{prod.id}/edit",
+        data={
+            "product_name": "A4 Copier Reams Pro",
+            "sku": "A4-500",
+            "category_id": cat.id,
+            "unit": "reams",
+            "reference_mrp": "295",
+        },
+        follow_redirects=True,
+    )
+    assert edit_resp.status_code == 200
+    assert b"A4 Copier Reams Pro" in edit_resp.data
+
+    del_resp = client.post(f"/products/{prod.id}/delete", follow_redirects=True)
+    assert del_resp.status_code == 200
+    assert Product.query.filter_by(sku="A4-500").first() is None

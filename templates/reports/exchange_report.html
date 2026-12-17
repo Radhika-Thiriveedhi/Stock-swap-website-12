@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Exchange Activity Report{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-1">Exchange Request Pipeline Report</h2>
+    <p class="small text-muted mb-0">Track open negotiations, confirmations, and cancellations.</p>
+  </div>
+  <a href="{{ url_for('report.reports_home') }}" class="btn btn-stone btn-sm">Back to Reports</a>
+</div>
+
+<div class="ss-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table ss-table">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Product</th>
+          <th>Seller</th>
+          <th>Buyer</th>
+          <th>Qty</th>
+          <th>Effective Rate</th>
+          <th>Total Value</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests %}
+          <tr>
+            <td class="mono-num fw-semibold">{{ req.reference_code }}</td>
+            <td>{{ req.listing.product.product_name }}</td>
+            <td class="small">{{ req.seller_business.business_name if req.seller_business else req.seller.name }}</td>
+            <td class="small">{{ req.buyer_business.business_name if req.buyer_business else req.buyer.name }}</td>
+            <td class="mono-num">{{ req.requested_quantity }}</td>
+            <td class="mono-num">{{ req.effective_price|currency }}</td>
+            <td class="mono-num fw-bold">{{ req.total_value|currency }}</td>
+            <td><span class="ss-badge ss-badge-{{ req.status }}">{{ req.status|title }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center py-4 text-muted">No exchange requests recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

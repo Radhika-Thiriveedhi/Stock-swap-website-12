@@ -1,0 +1,41 @@
+from flask import Blueprint, jsonify, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+
+from models.notification import Notification
+from services.notification_service import mark_all_read, mark_read
+
+notification_bp = Blueprint("notification", __name__, url_prefix="/notifications")
+
+
+@notification_bp.route("/")
+@login_required
+def notifications_list():
+    filter_mode = request.args.get("filter") or "all"
+    query = Notification.query.filter_by(user_id=current_user.id)
+    if filter_mode == "unread":
+        query = query.filter_by(is_read=False)
+    items = query.order_by(Notification.created_at.desc()).all()
+    return render_template(
+        "notifications/notifications.html",
+        notifications=items,
+        filter_mode=filter_mode,
+    )
+
+
+@notification_bp.route("/<int:notification_id>/read", methods=["POST"])
+@login_required
+def mark_notification_read(notification_id: int):
+    ok = mark_read(notification_id, current_user.id)
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"ok": ok})
+    next_url = request.form.get("next") or url_for("notification.notifications_list")
+    return redirect(next_url)
+
+
+@notification_bp.route("/mark-all-read", methods=["POST"])
+@login_required
+def mark_all():
+    count = mark_all_read(current_user.id)
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"marked": count})
+    return redirect(url_for("notification.notifications_list"))

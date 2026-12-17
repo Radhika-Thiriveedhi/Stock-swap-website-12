@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Business Profile{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/business.css') }}">
+{% endblock %}
+
+{% block content %}
+{% if business %}
+  <div class="ss-business-banner mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="ss-avatar-monogram">{{ business.business_name[:2]|upper }}</div>
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <h2 class="fw-bold mb-0">{{ business.business_name }}</h2>
+            <span class="ss-badge ss-badge-{{ business.verification_status }}">{{ business.verification_status|title }}</span>
+          </div>
+          <div class="small opacity-75">{{ business.business_type }} · {{ business.location }}{% if business.gst_number %} · GSTIN {{ business.gst_number }}{% endif %}</div>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('business.business_details', business_id=business.id) }}" class="btn btn-stone btn-sm">Public Profile</a>
+        <a href="{{ url_for('business.edit_business') }}" class="btn btn-terra btn-sm px-3"><i class="bi bi-pencil me-1"></i>Edit Profile</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="ss-card p-4">
+        <h5 class="fw-bold mb-3">Organization Dossier</h5>
+        <p class="text-muted">{{ business.description or 'No company summary added yet. Add a clear operational overview to build buyer/seller confidence.' }}</p>
+        <hr>
+        <div class="row g-3 small">
+          <div class="col-sm-6">
+            <div class="text-muted">Registered Address</div>
+            <div class="fw-semibold">{{ business.address or 'Not provided' }} {% if business.pincode %}({{ business.pincode }}){% endif %}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted">Contact Desk</div>
+            <div class="fw-semibold">{{ business.contact_email or current_user.email }} · {{ business.contact_phone or current_user.phone or '—' }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted">GST / Tax ID</div>
+            <div class="fw-semibold mono-num">{{ business.gst_number or 'Not provided' }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted">Active Listings</div>
+            <div class="fw-semibold mono-num">{{ active_listings_count }} live surplus lots</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="ss-card p-4">
+        <h5 class="fw-bold mb-2">Verification Credentials</h5>
+        <p class="small text-muted">Verified profiles receive a trust badge across search results and a Smart Match ranking boost.</p>
+        <div class="p-3 rounded-3 bg-light border mb-3">
+          <div class="small text-muted">Current Status</div>
+          <div class="fw-bold mt-1 text-uppercase">{{ business.verification_status }}</div>
+          {% if business.verification_notes %}
+            <div class="small text-muted mt-1">{{ business.verification_notes }}</div>
+          {% endif %}
+        </div>
+        {% if business.document_path %}
+          <a href="{{ url_for('dashboard.serve_upload', folder='business_documents', filename=business.document_path) }}" target="_blank" class="btn btn-stone btn-sm w-100 mb-2">
+            <i class="bi bi-file-earmark-check me-1"></i>View Uploaded Document
+          </a>
+        {% endif %}
+        <a href="{{ url_for('business.edit_business') }}" class="btn btn-outline-primary btn-sm w-100">Upload / Update Verification Doc</a>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="ss-card p-5 text-center">
+    <h3 class="fw-bold mb-2">Complete Your Business Profile</h3>
+    <p class="text-muted mb-3">Set up your company details to participate in StockSwap trades.</p>
+    <a href="{{ url_for('business.edit_business') }}" class="btn btn-primary">Create Business Profile</a>
+  </div>
+{% endif %}
+{% endblock %}
