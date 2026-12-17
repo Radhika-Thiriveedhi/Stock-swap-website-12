@@ -24,3 +24,4 @@
 - Verified `test/reservation-release-expired-empty` in `tests/test_stock_reservation.py`.
 - Verified `test/transactions-unauthorized-403` in `tests/test_exchange_requests.py`.
 - Verified `test/negotiations-missing-request-404` in `tests/test_negotiations.py`.
+- Verified `test/helpers-clamp-lower-bound` in `tests/test_helpers_extended.py`.

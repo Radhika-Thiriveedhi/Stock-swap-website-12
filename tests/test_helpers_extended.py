@@ -44,3 +44,6 @@ def test_config_auditor_flags_dev_secret_outside_testing():
 
     assert len(audit_environment_config({'TESTING': False, 'SECRET_KEY': 'dev'})) >= 1
     assert audit_environment_config({'TESTING': True, 'SECRET_KEY': 'dev'}) == []
+
+def test_clamp_int_handles_none_with_default():
+    assert clamp_int(None, 5, 20, 12) == 12
