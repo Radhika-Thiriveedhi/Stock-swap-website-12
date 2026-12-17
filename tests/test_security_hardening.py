@@ -45,3 +45,7 @@ def test_serve_upload_rejects_unknown_folder_with_404(client):
 def test_private_upload_folders_require_authentication(client):
     assert client.get('/uploads/business_documents/missing.pdf').status_code == 403
     assert client.get('/uploads/exchange_documents/missing.pdf').status_code == 403
+
+def test_sanitize_csv_cell_handles_none_and_whitespace_controls():
+    assert sanitize_csv_cell(None) == ''
+    assert sanitize_csv_cell('\tpayload') == "'\tpayload"
