@@ -21,3 +21,13 @@
     padding: 1.5rem;
   }
 }
+
+
+@media (max-width: 767.98px) {
+  .table-responsive,
+  .ss-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
