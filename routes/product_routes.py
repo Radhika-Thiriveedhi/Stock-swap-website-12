@@ -28,6 +28,18 @@ def list_products():
     return render_template("products/products.html", products=products)
 
 
+def _parse_product_form_fields():
+    """Extract and sanitize common catalog fields from product add/edit forms."""
+    return {
+        "product_name": (request.form.get("product_name") or "").strip(),
+        "sku": (request.form.get("sku") or "").strip().upper(),
+        "category_id": request.form.get("category_id"),
+        "unit": (request.form.get("unit") or "units").strip(),
+        "description": (request.form.get("description") or "").strip(),
+        "raw_mrp": request.form.get("reference_mrp"),
+    }
+
+
 @product_bp.route("/add", methods=["GET", "POST"])
 @login_required
 @role_required("seller", "admin")
@@ -36,12 +48,9 @@ def add_product():
     categories = Category.query.order_by(Category.category_name.asc()).all()
 
     if request.method == "POST":
-        product_name = (request.form.get("product_name") or "").strip()
-        sku = (request.form.get("sku") or "").strip().upper()
-        category_id = request.form.get("category_id")
-        unit = (request.form.get("unit") or "units").strip()
-        description = (request.form.get("description") or "").strip()
-        mrp_raw = request.form.get("reference_mrp")
+        fields = _parse_product_form_fields()
+        product_name, sku, category_id = fields["product_name"], fields["sku"], fields["category_id"]
+        unit, description, mrp_raw = fields["unit"], fields["description"], fields["raw_mrp"]
 
         if not product_name or not category_id:
             flash("Product name and category are required.", "danger")
@@ -116,12 +125,10 @@ def edit_product(product_id: int):
     categories = Category.query.order_by(Category.category_name.asc()).all()
 
     if request.method == "POST":
-        product_name = (request.form.get("product_name") or "").strip()
-        sku = (request.form.get("sku") or "").strip().upper()
-        category_id = request.form.get("category_id")
-        unit = (request.form.get("unit") or "units").strip()
-        description = (request.form.get("description") or "").strip()
-        ref_mrp, mrp_err = parse_optional_float(request.form.get("reference_mrp"), "Reference MRP")
+        fields = _parse_product_form_fields()
+        product_name, sku, category_id = fields["product_name"], fields["sku"], fields["category_id"]
+        unit, description = fields["unit"], fields["description"]
+        ref_mrp, mrp_err = parse_optional_float(fields["raw_mrp"], "Reference MRP")
 
         if not product_name or mrp_err:
             flash(mrp_err or "Product name is required.", "danger")
