@@ -35,3 +35,4 @@
 - Verified `test/admin-verification-requires-admin` in `tests/test_business.py`.
 - Verified `test/listing-details-missing-404` in `tests/test_listings.py`.
 - Verified `test/listing-sort-price-asc` in `tests/test_listings.py`.
+- Verified `test/search-results-filters` in `tests/test_stock_matching.py`.
