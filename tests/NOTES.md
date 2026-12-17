@@ -15,3 +15,4 @@
 - Verified `test/matching-api-json-endpoint` in `tests/test_stock_matching.py`.
 - Verified `test/validators-positive-bounds` in `tests/test_helpers_extended.py`.
 - Verified `test/validators-gst-and-email` in `tests/test_helpers_extended.py`.
+- Verified `test/security-upload-unknown-folder-404` in `tests/test_security_hardening.py`.
