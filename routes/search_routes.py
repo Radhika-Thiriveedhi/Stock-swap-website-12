@@ -5,6 +5,7 @@ from models.category import Category
 from models.inventory import Inventory
 from models.listing import Listing
 from models.product import Product
+from services.listing_service import filter_active_listings
 from services.stock_matching import find_matching_listings, find_split_lot_suggestions
 
 search_bp = Blueprint("search", __name__, url_prefix="/search")
@@ -46,32 +47,16 @@ def search_results():
     min_qty = request.args.get("min_qty", type=int)
     max_price = request.args.get("max_price", type=float)
 
-    query = (
-        Listing.query.join(Inventory)
-        .join(Product)
-        .filter(Listing.status == "active", Listing.quantity > 0)
+    results = filter_active_listings(
+        q=q,
+        category_id=category_id,
+        location=location,
+        condition=condition,
+        min_qty=min_qty,
+        max_price=max_price,
+        sort_by="price_asc",
+        include_location_in_q=False,
     )
-    if q:
-        like_term = f"%{q}%"
-        query = query.filter(
-            db.or_(
-                Product.product_name.ilike(like_term),
-                Product.description.ilike(like_term),
-                Product.sku.ilike(like_term),
-            )
-        )
-    if category_id:
-        query = query.filter(Product.category_id == category_id)
-    if location:
-        query = query.filter(Listing.location.ilike(f"%{location}%"))
-    if condition:
-        query = query.filter(Listing.condition == condition)
-    if min_qty:
-        query = query.filter(Listing.quantity >= min_qty)
-    if max_price:
-        query = query.filter(Listing.expected_price <= max_price)
-
-    results = query.order_by(Listing.expected_price.asc()).all()
     categories = Category.query.order_by(Category.category_name.asc()).all()
 
     return render_template(
@@ -90,15 +75,24 @@ def search_results():
     )
 
 
+def _extract_match_args() -> dict:
+    """Parse shared Smart Stock Match query filters from request args."""
+    return {
+        "q": (request.args.get("q") or "").strip(),
+        "category_id": request.args.get("category_id", type=int),
+        "desired_quantity": request.args.get("quantity", type=int),
+        "location": (request.args.get("location") or "").strip(),
+        "max_price": request.args.get("max_price", type=float),
+        "condition": (request.args.get("condition") or "").strip(),
+        "verified_only": request.args.get("verified_only") == "1",
+    }
+
+
 @search_bp.route("/match")
 def matching_listings():
-    q = (request.args.get("q") or "").strip()
-    category_id = request.args.get("category_id", type=int)
-    desired_quantity = request.args.get("quantity", type=int)
-    location = (request.args.get("location") or "").strip()
-    max_price = request.args.get("max_price", type=float)
-    condition = (request.args.get("condition") or "").strip()
-    verified_only = request.args.get("verified_only") == "1"
+    m = _extract_match_args()
+    q, category_id, desired_quantity = m["q"], m["category_id"], m["desired_quantity"]
+    location, max_price, condition, verified_only = m["location"], m["max_price"], m["condition"], m["verified_only"]
 
     matches = find_matching_listings(
         query=q,
@@ -133,13 +127,9 @@ def matching_listings():
 @search_bp.route("/api/match")
 def api_match():
     """JSON endpoint powering dynamic Smart Stock Matching filters."""
-    q = (request.args.get("q") or "").strip()
-    category_id = request.args.get("category_id", type=int)
-    desired_quantity = request.args.get("quantity", type=int)
-    location = (request.args.get("location") or "").strip()
-    max_price = request.args.get("max_price", type=float)
-    condition = (request.args.get("condition") or "").strip()
-    verified_only = request.args.get("verified_only") == "1"
+    m = _extract_match_args()
+    q, category_id, desired_quantity = m["q"], m["category_id"], m["desired_quantity"]
+    location, max_price, condition, verified_only = m["location"], m["max_price"], m["condition"], m["verified_only"]
 
     matches = find_matching_listings(
         query=q,
