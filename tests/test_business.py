@@ -32,3 +32,6 @@ def test_business_profile_update_and_admin_verification(client, seller_user, adm
     refreshed = db.session.get(Business, seller_user.business.id)
     assert refreshed.verification_status == "verified"
     assert refreshed.is_verified is True
+
+def test_business_profile_requires_login(client):
+    assert client.get('/business/profile').status_code == 302

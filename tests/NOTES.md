@@ -4,3 +4,4 @@
 - Verified `test/auth-invalid-login-401` in `tests/test_auth.py`.
 - Verified `test/auth-deactivated-user-403` in `tests/test_auth.py`.
 - Verified `test/auth-forgot-password-flow` in `tests/test_auth.py`.
+- Verified `test/business-unauthenticated-redirect` in `tests/test_business.py`.
