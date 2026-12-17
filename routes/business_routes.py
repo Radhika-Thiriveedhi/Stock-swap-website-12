@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -7,6 +7,7 @@ from models.inventory import Inventory
 from models.listing import Listing
 from services.notification_service import notify_admins
 from utils.file_handler import save_uploaded_file
+from services.verification_service import count_verified_businesses
 from utils.helpers import log_activity
 from utils.validators import is_valid_gst
 
@@ -129,3 +130,11 @@ def business_details(business_id: int):
         business=business,
         listings=listings,
     )
+
+
+
+@business_bp.route("/api/verified-count")
+@login_required
+def api_verified_business_count():
+    """Return total verified suppliers and buyers on StockSwap."""
+    return jsonify({"verified_businesses": count_verified_businesses()})
