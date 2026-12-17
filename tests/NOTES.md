@@ -13,3 +13,4 @@
 - Verified `test/exchange-summary-unauthorized-403` in `tests/test_api_endpoints.py`.
 - Verified `test/notifications-api-summary-counts` in `tests/test_api_endpoints.py`.
 - Verified `test/matching-api-json-endpoint` in `tests/test_stock_matching.py`.
+- Verified `test/validators-positive-bounds` in `tests/test_helpers_extended.py`.
