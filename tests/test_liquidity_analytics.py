@@ -66,3 +66,9 @@ def test_clamp_pagination_limit_boundaries():
     assert clamp_pagination_limit("500", minimum=1, maximum=100, default=20) == 100
     assert clamp_pagination_limit("0", minimum=1, maximum=100, default=20) == 1
     assert clamp_pagination_limit("bad", minimum=1, maximum=100, default=20) == 20
+
+
+
+def test_inactive_listing_not_marked_bulk_ready():
+    lot = SimpleNamespace(id=2, initial_quantity=50, quantity=50, expected_price=100.0, status="paused")
+    assert is_bulk_ready_listing(lot, min_lot_value=10.0) is False
