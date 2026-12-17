@@ -5,6 +5,7 @@ from extensions import db
 from models.exchange_request import ExchangeRequest
 from models.negotiation import Negotiation
 from services.negotiation_service import accept_offer, decline_offer, submit_counter_offer
+from utils.helpers import redirect_transaction_or
 from utils.validators import parse_positive_float, parse_positive_int
 
 negotiation_bp = Blueprint("negotiation", __name__, url_prefix="/negotiations")
@@ -81,8 +82,7 @@ def accept_offer_view(offer_id: int):
             f"Offer accepted! {req.requested_quantity} units confirmed at ₹{req.agreed_price:g}/unit.",
             "success",
         )
-        if req.transaction:
-            return redirect(url_for("transaction.exchange_confirmation", transaction_id=req.transaction.id))
+        return redirect_transaction_or(req, "negotiation.negotiation_room", request_id=offer.request_id)
     except PermissionError:
         abort(403)
     except ValueError as exc:

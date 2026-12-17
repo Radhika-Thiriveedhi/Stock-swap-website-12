@@ -11,6 +11,7 @@ from services.exchange_service import (
     reject_request,
 )
 from utils.decorators import role_required
+from utils.helpers import redirect_transaction_or
 from utils.validators import parse_optional_date, parse_positive_float, parse_positive_int
 
 exchange_bp = Blueprint("exchange", __name__, url_prefix="/exchanges")
@@ -121,8 +122,7 @@ def accept_request(request_id: int):
             f"Exchange {req.reference_code} confirmed! {req.requested_quantity} units reserved.",
             "success",
         )
-        if req.transaction:
-            return redirect(url_for("transaction.exchange_confirmation", transaction_id=req.transaction.id))
+        return redirect_transaction_or(req, "exchange.request_details", request_id=req.id)
     except PermissionError:
         abort(403)
     except ValueError as exc:

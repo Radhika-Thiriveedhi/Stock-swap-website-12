@@ -1,7 +1,7 @@
 import re
 import uuid
 
-from flask import has_request_context, request
+from flask import has_request_context, redirect, request, url_for
 
 from extensions import db
 from models.activity_log import ActivityLog
@@ -60,3 +60,11 @@ def sanitize_csv_cell(value) -> str:
     if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
         return "'" + text
     return text
+
+
+
+def redirect_transaction_or(req, fallback_endpoint: str, **fallback_kwargs):
+    """Redirect to the confirmed transaction summary when created, else fallback view."""
+    if getattr(req, "transaction", None):
+        return redirect(url_for("transaction.exchange_confirmation", transaction_id=req.transaction.id))
+    return redirect(url_for(fallback_endpoint, **fallback_kwargs))
