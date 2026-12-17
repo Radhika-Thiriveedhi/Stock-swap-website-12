@@ -1,4 +1,15 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // Prevent accidental duplicate POST form submissions
+  document.querySelectorAll('form[method="post"], form[method="POST"]').forEach((form) => {
+    form.addEventListener("submit", (evt) => {
+      if (evt.defaultPrevented) return;
+      if (form.dataset.submitting === "1") {
+        evt.preventDefault();
+        return;
+      }
+      form.dataset.submitting = "1";
+    });
+  });
   // Auto-dismiss non-error flash alerts smoothly after 5 seconds
   const alerts = document.querySelectorAll(".alert[data-autoclose='true']");
   alerts.forEach((el) => {
