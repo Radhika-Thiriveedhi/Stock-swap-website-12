@@ -39,3 +39,7 @@ def test_business_profile_requires_login(client):
 def test_business_details_missing_id_returns_404(client, buyer_user):
     login_as(client, 'buyer@xyz.in', 'Buyer@123')
     assert client.get('/business/999999').status_code == 404
+
+def test_non_admin_denied_business_verification_queue(client, buyer_user):
+    login_as(client, 'buyer@xyz.in', 'Buyer@123')
+    assert client.get('/admin/verification').status_code == 403
