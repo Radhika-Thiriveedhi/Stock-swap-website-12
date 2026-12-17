@@ -261,3 +261,10 @@ def compute_listing_liquidity(listing) -> dict:
         "remaining_percent": min(100.0, remaining_ratio),
         "lot_value": round(rem_qty * float(getattr(listing, "expected_price", 0) or 0), 2),
     }
+
+
+
+def is_bulk_ready_listing(listing, min_lot_value: float = 1000.0) -> bool:
+    """Return True when active lot valuation meets wholesale bulk threshold."""
+    metrics = compute_listing_liquidity(listing)
+    return getattr(listing, "status", "") == "active" and metrics["lot_value"] >= float(min_lot_value)
