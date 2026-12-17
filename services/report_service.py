@@ -197,3 +197,28 @@ def classify_fulfillment_tier(completed_units: int, total_units: int) -> str:
     if pct >= 30:
         return "Steady"
     return "Early Stage"
+
+
+
+def summarize_marketplace_liquidity(listings: list) -> dict:
+    """Aggregate unit totals, verified lot count, and open liquidity value across lots."""
+    active = [lst for lst in listings if getattr(lst, "status", "") == "active" and getattr(lst, "quantity", 0) > 0]
+    total_units = sum(lst.quantity for lst in active)
+    total_value = round(sum(lst.quantity * float(lst.expected_price or 0) for lst in active), 2)
+    verified_lots = sum(1 for lst in active if getattr(lst, "business", None) and getattr(lst.business, "is_verified", False))
+    return {
+        "active_lot_count": len(active),
+        "verified_lot_count": verified_lots,
+        "total_available_units": total_units,
+        "total_open_value": total_value,
+    }
+
+
+
+def clamp_pagination_limit(limit, minimum: int = 1, maximum: int = 100, default: int = 20) -> int:
+    """Clamp API pagination size cleanly between safe bounds."""
+    try:
+        val = int(limit)
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, min(maximum, val))
