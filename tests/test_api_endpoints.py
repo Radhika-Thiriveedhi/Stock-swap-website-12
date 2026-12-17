@@ -37,3 +37,10 @@ def test_notifications_api_summary_reports_unread_counts(client, seller_user):
     login_as(client, 'seller@abc.in', 'Seller@123')
     res = client.get('/notifications/api/summary')
     assert res.status_code == 200 and res.get_json()['unread'] >= 1
+
+def test_reports_csv_export_endpoints_succeed_for_seller(client, sample_listing, seller_user):
+    login_as(client, 'seller@abc.in', 'Seller@123')
+    inv_csv = client.get('/reports/export/inventory')
+    assert inv_csv.status_code == 200
+    txn_csv = client.get('/reports/export/transactions')
+    assert txn_csv.status_code == 200
