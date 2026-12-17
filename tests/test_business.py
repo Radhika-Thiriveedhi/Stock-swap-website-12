@@ -35,3 +35,7 @@ def test_business_profile_update_and_admin_verification(client, seller_user, adm
 
 def test_business_profile_requires_login(client):
     assert client.get('/business/profile').status_code == 302
+
+def test_business_details_missing_id_returns_404(client, buyer_user):
+    login_as(client, 'buyer@xyz.in', 'Buyer@123')
+    assert client.get('/business/999999').status_code == 404
