@@ -31,3 +31,13 @@ def test_summarize_marketplace_liquidity_counts_verified_and_units():
     assert res["verified_lot_count"] == 1
     assert res["total_available_units"] == 70
     assert res["total_open_value"] == 600.0
+
+
+
+def test_liquidity_api_endpoints_authenticated(client, sample_listing, buyer_user):
+    login_as(client, "buyer@xyz.in", "Buyer@123")
+    lot_res = client.get(f"/listings/api/{sample_listing.id}/liquidity")
+    assert lot_res.status_code == 200
+    assert lot_res.get_json()["remaining_quantity"] == 100
+    sum_res = client.get("/reports/api/liquidity-summary")
+    assert sum_res.status_code == 200 and sum_res.get_json()["active_lot_count"] >= 1
