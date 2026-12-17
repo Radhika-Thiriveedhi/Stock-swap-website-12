@@ -238,3 +238,11 @@ def filter_active_listings(
         "quantity_desc": Listing.quantity.desc(),
     }
     return query.order_by(order_map.get(sort_by, Listing.created_at.desc())).all()
+
+
+
+def compute_discount_percent(expected_price: float, original_price: float | None) -> float:
+    """Calculate discount percentage vs reference MRP safely."""
+    if not original_price or original_price <= 0 or expected_price >= original_price:
+        return 0.0
+    return round(((original_price - expected_price) / original_price) * 100.0, 1)
