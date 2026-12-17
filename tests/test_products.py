@@ -40,3 +40,7 @@ def test_seller_can_create_edit_and_delete_product(client, seller_user):
     del_resp = client.post(f"/products/{prod.id}/delete", follow_redirects=True)
     assert del_resp.status_code == 200
     assert Product.query.filter_by(sku="A4-500").first() is None
+
+def test_buyer_cannot_access_seller_product_catalog(client, buyer_user):
+    login_as(client, 'buyer@xyz.in', 'Buyer@123')
+    assert client.get('/products/').status_code == 403
