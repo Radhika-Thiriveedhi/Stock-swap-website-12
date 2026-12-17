@@ -9,3 +9,4 @@
 - Verified `test/products-buyer-forbidden-403` in `tests/test_products.py`.
 - Verified `test/products-invalid-category-400` in `tests/test_products.py`.
 - Verified `test/inventory-buyer-forbidden-403` in `tests/test_inventory.py`.
+- Verified `test/listings-api-empty-query` in `tests/test_api_endpoints.py`.
