@@ -44,3 +44,11 @@ def test_reports_csv_export_endpoints_succeed_for_seller(client, sample_listing,
     assert inv_csv.status_code == 200
     txn_csv = client.get('/reports/export/transactions')
     assert txn_csv.status_code == 200
+
+def test_mark_all_notifications_read_ajax_returns_count(client, buyer_user):
+    from services.notification_service import create_notification
+
+    create_notification(buyer_user.id, 'Note', 'Unread test', commit=True)
+    login_as(client, 'buyer@xyz.in', 'Buyer@123')
+    res = client.post('/notifications/mark-all-read', headers={'X-Requested-With': 'XMLHttpRequest'})
+    assert res.status_code == 200 and res.get_json()['marked'] >= 1
