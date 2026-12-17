@@ -8,3 +8,4 @@
 - Verified `test/business-missing-id-404` in `tests/test_business.py`.
 - Verified `test/products-buyer-forbidden-403` in `tests/test_products.py`.
 - Verified `test/products-invalid-category-400` in `tests/test_products.py`.
+- Verified `test/inventory-buyer-forbidden-403` in `tests/test_inventory.py`.
