@@ -42,3 +42,4 @@
 - Verified `test/reports-subpages-render` in `tests/test_templates_render.py`.
 - Verified `test/dashboard-overview-logged-in` in `tests/test_templates_render.py`.
 - Verified `test/product-edit-renders-cleanly` in `tests/test_products.py`.
+- Verified `test/e2e-buyer-reject-own-accept-blocked` in `tests/test_e2e_lifecycle.py`.
