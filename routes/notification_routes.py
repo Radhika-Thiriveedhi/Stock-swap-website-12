@@ -41,3 +41,13 @@ def mark_all():
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
         return jsonify({"marked": count})
     return redirect(url_for("notification.notifications_list"))
+
+
+
+@notification_bp.route("/api/summary")
+@login_required
+def api_notifications_summary():
+    """Return unread and total notification counts for the active user."""
+    total = Notification.query.filter_by(user_id=current_user.id).count()
+    unread = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+    return jsonify({"total": total, "unread": unread})
