@@ -383,3 +383,13 @@ a:hover {
 .bg-pine-soft { background-color: var(--ss-pine-soft) !important; }
 .bg-terra-soft { background-color: var(--ss-terra-soft) !important; }
 .bg-amber-soft { background-color: var(--ss-amber-soft) !important; }
+
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ss-pine);
+  outline-offset: 2px;
+}
