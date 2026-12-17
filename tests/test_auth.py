@@ -81,3 +81,8 @@ def test_deactivated_user_blocked_with_403(client, app, seller_user):
 def test_forgot_password_generates_and_resets_password(client, seller_user):
     req = client.post('/auth/forgot-password', data={'action': 'request', 'email': 'seller@abc.in'})
     assert req.status_code == 200
+
+def test_admin_can_toggle_user_active_status(client, admin_user, buyer_user):
+    login_as(client, 'admin@test.in', 'Admin@123')
+    res = client.post(f'/admin/users/{buyer_user.id}/toggle-active', follow_redirects=True)
+    assert res.status_code == 200
