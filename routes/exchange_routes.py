@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -158,3 +158,24 @@ def cancel_request_view(request_id: int):
     except ValueError as exc:
         flash(str(exc), "danger")
     return redirect(url_for("exchange.request_details", request_id=req.id))
+
+
+
+@exchange_bp.route("/api/<int:request_id>/summary")
+@login_required
+def api_exchange_summary(request_id: int):
+    """Return authorized JSON summary of an exchange request and its active hold."""
+    req = db.get_or_404(ExchangeRequest, request_id)
+    if current_user.id not in (req.buyer_id, req.seller_id) and not current_user.is_admin:
+        abort(403)
+    return jsonify(
+        {
+            "id": req.id,
+            "reference_code": req.reference_code,
+            "status": req.status,
+            "requested_quantity": req.requested_quantity,
+            "offered_price": req.offered_price,
+            "agreed_price": req.agreed_price,
+            "has_transaction": bool(req.transaction),
+        }
+    )
