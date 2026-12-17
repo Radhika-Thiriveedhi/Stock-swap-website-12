@@ -38,3 +38,6 @@ def test_sanitize_csv_cell_prefixes_dangerous_formulas():
     assert sanitize_csv_cell("-2+3") == "'-2+3"
     assert sanitize_csv_cell("@SUM(A1)") == "'@SUM(A1)"
     assert sanitize_csv_cell("Plain Name") == "Plain Name"
+
+def test_serve_upload_rejects_unknown_folder_with_404(client):
+    assert client.get('/uploads/unknown_dir/secret.txt').status_code == 404
