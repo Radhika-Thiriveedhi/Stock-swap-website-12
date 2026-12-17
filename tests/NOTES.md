@@ -37,3 +37,4 @@
 - Verified `test/listing-sort-price-asc` in `tests/test_listings.py`.
 - Verified `test/search-results-filters` in `tests/test_stock_matching.py`.
 - Verified `test/exchange-missing-request-404` in `tests/test_exchange_requests.py`.
+- Verified `test/notifications-mark-all-read-ajax` in `tests/test_api_endpoints.py`.
