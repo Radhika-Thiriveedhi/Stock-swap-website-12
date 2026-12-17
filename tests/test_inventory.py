@@ -44,3 +44,9 @@ def test_inventory_batch_creation_and_adjustment(client, seller_user):
     assert inv.total_quantity == 250
     assert inv.available_quantity == 250
     assert len(inv.movements) == 2
+
+def test_buyer_forbidden_from_inventory_management(client, buyer_user):
+    from tests.conftest import login_as
+
+    login_as(client, 'buyer@xyz.in', 'Buyer@123')
+    assert client.get('/inventory/').status_code == 403
