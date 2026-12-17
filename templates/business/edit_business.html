@@ -1,22 +1,12 @@
 {% extends "base.html" %}
+{% from "_macros.html" import form_card_header %}
 {% block title %}Edit Business Profile{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/business.css') }}">
 {% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-lg-9">
-    <div class="ss-card p-4 p-md-5">
-      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-        <div>
-          <h3 class="fw-bold mb-1">{{ 'Update Business Profile' if business else 'Create Business Profile' }}</h3>
-          <p class="text-muted small mb-0">Provide accurate commercial details and optional registration proof for admin verification.</p>
-        </div>
-        {% if business %}
-          <a href="{{ url_for('business.business_profile') }}" class="btn btn-stone btn-sm">Back to Profile</a>
-        {% endif %}
-      </div>
+{{ form_card_header('Update Business Profile' if business else 'Create Business Profile', url_for('business.business_profile') if business else '', 'Back to Profile', 'Provide accurate commercial details and optional registration proof for admin verification.', col_cls='col-lg-9') }}
 
       <form method="post" enctype="multipart/form-data">
         <div class="row g-3">

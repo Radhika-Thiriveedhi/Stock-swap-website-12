@@ -1,17 +1,9 @@
 {% extends "base.html" %}
+{% from "_macros.html" import form_card_header %}
 {% block title %}Publish Surplus Listing{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-lg-9">
-    <div class="ss-card p-4 p-md-5">
-      <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-        <div>
-          <h3 class="fw-bold mb-1">Create Surplus Stock Listing</h3>
-          <p class="text-muted small mb-0">Publish an available warehouse batch onto the B2B marketplace.</p>
-        </div>
-        <a href="{{ url_for('listing.my_listings') }}" class="btn btn-stone btn-sm">My Listings</a>
-      </div>
+{{ form_card_header('Create Surplus Stock Listing', url_for('listing.my_listings'), 'My Listings', 'Publish an available warehouse batch onto the B2B marketplace.', col_cls='col-lg-9') }}
 
       {% if not inventories %}
         <div class="alert alert-warning">
