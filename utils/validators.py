@@ -100,3 +100,12 @@ def is_safe_redirect_url(target: str | None) -> bool:
         return False
     parsed = urlsplit(cleaned)
     return parsed.scheme == "" and parsed.netloc == ""
+
+
+
+def is_valid_phone_number(raw: str | None) -> bool:
+    """Validate optional business contact phone numbers (7 to 15 digits)."""
+    if not raw or not raw.strip():
+        return False
+    digits = re.sub(r"[\s+\-()]", "", raw)
+    return digits.isdigit() and 7 <= len(digits) <= 15
