@@ -32,6 +32,7 @@ def create_app(config_name: str = None) -> Flask:
     import models  # noqa: F401
 
     register_blueprints(app)
+    _register_security_headers(app)
     _register_template_helpers(app)
     _register_error_handlers(app)
     _register_cli_commands(app)
@@ -44,6 +45,20 @@ def create_app(config_name: str = None) -> Flask:
             seed_demo_data()
 
     return app
+
+
+
+def _register_security_headers(app: Flask) -> None:
+    """Attach hardened response headers across all web and JSON responses."""
+
+    @app.after_request
+    def apply_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        return response
 
 
 def _register_template_helpers(app: Flask) -> None:
