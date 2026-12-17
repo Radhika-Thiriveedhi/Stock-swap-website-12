@@ -19,3 +19,13 @@ def test_listings_api_filter_no_matches_returns_zero(client, buyer_user):
     login_as(client, 'buyer@xyz.in', 'Buyer@123')
     res = client.get('/listings/api/filter?q=NoSuchItem999')
     assert res.status_code == 200 and res.get_json()['count'] == 0
+
+def test_exchange_summary_api_rejects_unrelated_buyer(client, sample_listing, buyer_user, second_buyer):
+    login_as(client, 'buyer@xyz.in', 'Buyer@123')
+    client.post(f'/exchanges/create/{sample_listing.id}', data={'requested_quantity': '10', 'offered_price': '25'})
+    from models.exchange_request import ExchangeRequest
+
+    eid = ExchangeRequest.query.first().id
+    client.get('/auth/logout')
+    login_as(client, 'buyer2@metro.in', 'Buyer@123')
+    assert client.get(f'/exchanges/api/{eid}/summary').status_code == 403
