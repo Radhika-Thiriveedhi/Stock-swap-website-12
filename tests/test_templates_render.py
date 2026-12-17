@@ -29,3 +29,8 @@ def test_seller_and_admin_templates_render_and_omit_restricted_words(client, sam
 def test_unknown_route_renders_404_page(client):
     res = client.get('/nonexistent-stockswap-route')
     assert res.status_code == 404 and b'404' in res.data
+
+def test_all_report_subpages_render_for_admin(client, sample_listing, admin_user):
+    login_as(client, 'admin@test.in', 'Admin@123')
+    for path in ('/reports/', '/reports/inventory', '/reports/exchanges', '/reports/sales'):
+        assert client.get(path).status_code == 200
