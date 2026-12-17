@@ -25,3 +25,6 @@ def test_create_listing_and_admin_moderation_report(client, seller_user, buyer_u
     from extensions import db
     lst = db.session.get(Listing, sample_listing.id)
     assert lst.status == "suspended"
+
+def test_listing_details_missing_returns_404(client):
+    assert client.get('/listings/999999').status_code == 404
