@@ -109,3 +109,14 @@ def is_valid_phone_number(raw: str | None) -> bool:
         return False
     digits = re.sub(r"[\s+\-()]", "", raw)
     return digits.isdigit() and 7 <= len(digits) <= 15
+
+
+
+def is_valid_price_range(min_price, max_price) -> bool:
+    """Return True when price range endpoints are numeric and logically ordered."""
+    try:
+        lo = float(min_price) if min_price is not None else 0.0
+        hi = float(max_price) if max_price is not None else float("inf")
+    except (TypeError, ValueError):
+        return False
+    return lo >= 0.0 and hi >= lo
