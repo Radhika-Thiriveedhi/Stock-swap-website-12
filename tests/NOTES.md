@@ -27,3 +27,4 @@
 - Verified `test/helpers-clamp-lower-bound` in `tests/test_helpers_extended.py`.
 - Verified `test/helpers-truncate-short-strings` in `tests/test_helpers_extended.py`.
 - Verified `test/helpers-currency-none-zero` in `tests/test_helpers_extended.py`.
+- Verified `test/helpers-slugify-clean` in `tests/test_helpers_extended.py`.
