@@ -44,3 +44,8 @@ def test_seller_can_create_edit_and_delete_product(client, seller_user):
 def test_buyer_cannot_access_seller_product_catalog(client, buyer_user):
     login_as(client, 'buyer@xyz.in', 'Buyer@123')
     assert client.get('/products/').status_code == 403
+
+def test_add_product_invalid_category_returns_400(client, seller_user):
+    login_as(client, 'seller@abc.in', 'Seller@123')
+    res = client.post('/products/add', data={'product_name': 'Tape Roll', 'category_id': '999999'})
+    assert res.status_code == 400
