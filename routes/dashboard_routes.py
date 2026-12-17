@@ -209,3 +209,19 @@ def serve_upload(folder: str, filename: str):
 def health_check():
     db.session.execute(db.text("SELECT 1"))
     return {"status": "ok", "app": "StockSwap"}, 200
+
+
+
+@dashboard_bp.route("/api/workspace/summary")
+@login_required
+def api_workspace_summary():
+    """Return high-level marketplace metrics and verification tallies over JSON."""
+    metrics = get_platform_overview_metrics()
+    return {
+        "user_role": current_user.role,
+        "active_listings": metrics["active_listings"],
+        "verified_businesses": metrics["verified_businesses"],
+        "pending_verifications": metrics["pending_verifications"],
+        "total_requests": metrics["total_requests"],
+        "gmv": metrics["gmv"],
+    }, 200
