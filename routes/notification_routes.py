@@ -3,6 +3,7 @@ from flask_login import current_user, login_required
 
 from models.notification import Notification
 from services.notification_service import mark_all_read, mark_read
+from utils.validators import is_safe_redirect_url
 
 notification_bp = Blueprint("notification", __name__, url_prefix="/notifications")
 
@@ -28,8 +29,9 @@ def mark_notification_read(notification_id: int):
     ok = mark_read(notification_id, current_user.id)
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
         return jsonify({"ok": ok})
-    next_url = request.form.get("next") or url_for("notification.notifications_list")
-    return redirect(next_url)
+    candidate = request.form.get("next")
+    target = candidate if is_safe_redirect_url(candidate) else url_for("notification.notifications_list")
+    return redirect(target)
 
 
 @notification_bp.route("/mark-all-read", methods=["POST"])
