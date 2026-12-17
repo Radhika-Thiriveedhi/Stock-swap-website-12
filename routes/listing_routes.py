@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -241,3 +241,33 @@ def report_listing_view(listing_id: int):
     report_listing(listing, current_user.id, reason, details)
     flash("Thank you. Our compliance team has been notified and will review this listing.", "success")
     return redirect(url_for("listing.listing_details", listing_id=listing.id))
+
+
+
+@listing_bp.route("/api/filter")
+@login_required
+def api_filter_listings():
+    """Return active filtered surplus lots serialized for automation and widgets."""
+    items = filter_active_listings(
+        q=(request.args.get("q") or "").strip(),
+        category_id=request.args.get("category_id", type=int),
+        location=(request.args.get("location") or "").strip(),
+        condition=(request.args.get("condition") or "").strip(),
+        sort_by=request.args.get("sort") or "newest",
+    )
+    return jsonify(
+        {
+            "count": len(items),
+            "listings": [
+                {
+                    "id": lst.id,
+                    "listing_code": lst.listing_code,
+                    "product_name": lst.product.product_name if lst.product else "",
+                    "quantity": lst.quantity,
+                    "expected_price": lst.expected_price,
+                    "location": lst.location,
+                }
+                for lst in items
+            ],
+        }
+    )
