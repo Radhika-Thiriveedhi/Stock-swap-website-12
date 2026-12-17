@@ -68,3 +68,29 @@ def redirect_transaction_or(req, fallback_endpoint: str, **fallback_kwargs):
     if getattr(req, "transaction", None):
         return redirect(url_for("transaction.exchange_confirmation", transaction_id=req.transaction.id))
     return redirect(url_for(fallback_endpoint, **fallback_kwargs))
+
+
+
+def clamp_int(value, minimum: int, maximum: int, default: int) -> int:
+    """Safely parse and clamp an integer within [minimum, maximum]."""
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, min(maximum, parsed))
+
+
+def truncate_text(text: str | None, limit: int = 80) -> str:
+    """Truncate descriptive text neatly without splitting mid-ellipsis."""
+    cleaned = " ".join((text or "").split())
+    if limit < 4 or len(cleaned) <= limit:
+        return cleaned
+    return cleaned[: limit - 3].rstrip() + "..."
+
+
+def safe_percentage(part: float, total: float) -> float:
+    """Compute bounded percentage [0.0, 100.0] without ZeroDivisionError or NaN."""
+    if not total or total <= 0:
+        return 0.0
+    ratio = (float(part) / float(total)) * 100.0
+    return round(max(0.0, min(100.0, ratio)), 2)
