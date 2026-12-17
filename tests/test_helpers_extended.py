@@ -56,3 +56,8 @@ def test_format_currency_handles_none_and_decimals():
 
     assert format_currency(None) == '₹0'
     assert format_currency(12.5) == '₹12.50'
+
+def test_slugify_normalizes_symbols_and_spaces():
+    from utils.helpers import slugify
+
+    assert slugify('Paper & Office Supplies!') == 'paper-office-supplies'
