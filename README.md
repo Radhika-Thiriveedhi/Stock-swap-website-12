@@ -53,3 +53,11 @@ Open **`http://127.0.0.1:5000`** in your browser.
 ```bash
 pytest -v
 ```
+
+
+## Architecture & Security Documentation
+- [Architecture Specification](docs/ARCHITECTURE.md)
+- [JSON API Reference](docs/API_REFERENCE.md)
+- [Security Controls](docs/SECURITY.md)
+- [Testing & QA Manual](docs/TESTING.md)
+- Run `python scripts/check_quality.py` and `python scripts/verify_platform.py` before deploying.
