@@ -1,0 +1,6 @@
+# StockSwap Changelog
+
+## Phase 1 & Phase 2 Hardening
+- Hardened response headers, strict internal redirects, CSV formula neutralization, and sandboxed document uploads.
+- Eliminated duplicate SQL query builders, inventory aggregators, and Jinja card blocks via `templates/_macros.html`.
+- Added REST summary APIs, offline QA auditors (`scripts/check_quality.py`, `scripts/verify_platform.py`), CI pipeline, and docs.
