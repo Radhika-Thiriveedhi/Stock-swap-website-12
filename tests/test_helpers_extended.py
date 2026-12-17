@@ -22,3 +22,11 @@ def test_safe_percentage_and_fulfillment_tiers():
     assert classify_fulfillment_tier(80, 100) == "High Velocity"
     assert classify_fulfillment_tier(40, 100) == "Steady"
     assert classify_fulfillment_tier(10, 100) == "Early Stage"
+
+def test_validators_reject_zero_and_negative_inputs():
+    from utils.validators import parse_optional_date, parse_positive_float, parse_positive_int
+
+    assert parse_positive_int(0)[0] is None
+    assert parse_positive_float(-1.5)[0] is None
+    assert parse_optional_date('2026-99-99')[0] is None
+    assert parse_optional_date('')[0] is None
