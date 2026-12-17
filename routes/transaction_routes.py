@@ -1,9 +1,9 @@
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
 from models.transaction import Transaction
-from services.transaction_service import advance_transaction_status
+from services.transaction_service import advance_transaction_status, summarize_transaction_totals
 from utils.file_handler import save_uploaded_file
 
 transaction_bp = Blueprint("transaction", __name__, url_prefix="/transactions")
@@ -70,3 +70,16 @@ def update_status(transaction_id: int):
         flash(str(exc), "danger")
 
     return redirect(url_for("transaction.transaction_details", transaction_id=txn.id))
+
+
+
+@transaction_bp.route("/api/summary")
+@login_required
+def api_transactions_summary():
+    """Return authorized transaction rollups scoped by current user role."""
+    query = Transaction.query
+    if current_user.is_seller:
+        query = query.filter_by(seller_id=current_user.id)
+    elif current_user.is_buyer:
+        query = query.filter_by(buyer_id=current_user.id)
+    return jsonify(summarize_transaction_totals(query.all()))
