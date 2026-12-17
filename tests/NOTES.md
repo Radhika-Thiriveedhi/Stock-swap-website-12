@@ -29,3 +29,4 @@
 - Verified `test/helpers-currency-none-zero` in `tests/test_helpers_extended.py`.
 - Verified `test/helpers-slugify-clean` in `tests/test_helpers_extended.py`.
 - Verified `test/config-production-profile-flags` in `tests/test_quality_scripts.py`.
+- Verified `test/security-redirect-control-chars` in `tests/test_security_hardening.py`.

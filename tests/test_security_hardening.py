@@ -49,3 +49,7 @@ def test_private_upload_folders_require_authentication(client):
 def test_sanitize_csv_cell_handles_none_and_whitespace_controls():
     assert sanitize_csv_cell(None) == ''
     assert sanitize_csv_cell('\tpayload') == "'\tpayload"
+
+def test_is_safe_redirect_url_blocks_newlines_and_http():
+    assert is_safe_redirect_url('/ok\r\nInjected') is False
+    assert is_safe_redirect_url('http://attacker.example/login') is False
