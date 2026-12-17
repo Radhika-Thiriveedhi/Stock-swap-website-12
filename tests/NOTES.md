@@ -18,3 +18,4 @@
 - Verified `test/security-upload-unknown-folder-404` in `tests/test_security_hardening.py`.
 - Verified `test/security-upload-doc-requires-auth` in `tests/test_security_hardening.py`.
 - Verified `test/security-csv-empty-cell-safe` in `tests/test_security_hardening.py`.
+- Verified `test/reports-csv-download-sanitized` in `tests/test_api_endpoints.py`.
