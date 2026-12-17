@@ -38,3 +38,9 @@ def test_gst_and_email_validation_rules():
     assert is_valid_email('bad-email') is False
     assert is_valid_gst('27AABCA4512R1Z8') is True
     assert is_valid_gst('X') is False
+
+def test_config_auditor_flags_dev_secret_outside_testing():
+    from config import audit_environment_config
+
+    assert len(audit_environment_config({'TESTING': False, 'SECRET_KEY': 'dev'})) >= 1
+    assert audit_environment_config({'TESTING': True, 'SECRET_KEY': 'dev'}) == []

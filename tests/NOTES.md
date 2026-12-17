@@ -20,3 +20,4 @@
 - Verified `test/security-csv-empty-cell-safe` in `tests/test_security_hardening.py`.
 - Verified `test/reports-csv-download-sanitized` in `tests/test_api_endpoints.py`.
 - Verified `test/error-404-renders-custom-template` in `tests/test_templates_render.py`.
+- Verified `test/config-auditor-warns-on-weak-prod` in `tests/test_helpers_extended.py`.
