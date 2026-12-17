@@ -17,3 +17,20 @@ def test_e2e_request_negotiation_and_transaction_lifecycle(client, sample_listin
     assert req_resp.status_code == 200
     req_obj = ExchangeRequest.query.first()
     assert req_obj is not None
+
+
+
+def test_e2e_seller_accept_and_buyer_csv_download(client, sample_listing, seller_user, buyer_user):
+    login_as(client, "buyer@xyz.in", "Buyer@123")
+    client.post(f"/exchanges/create/{sample_listing.id}", data={"requested_quantity": "15", "offered_price": "25"})
+    req_obj = ExchangeRequest.query.first()
+    client.get("/auth/logout")
+
+    login_as(client, "seller@abc.in", "Seller@123")
+    acc = client.post(f"/exchanges/{req_obj.id}/accept", follow_redirects=True)
+    assert acc.status_code == 200
+    txn = Transaction.query.first()
+    assert txn is not None and txn.final_quantity == 15
+
+    csv_dl = client.get("/reports/export/transactions")
+    assert csv_dl.status_code == 200 and txn.transaction_code.encode() in csv_dl.data
