@@ -36,3 +36,11 @@ document.addEventListener("DOMContentLoaded", () => {
     recalculate();
   }
 });
+
+// Guard negative manual input typing on exchange quantity fields cleanly
+document.addEventListener("input", (evt) => {
+  const target = evt.target;
+  if (target && target.id === "reqQuantityInput" && parseInt(target.value || "0", 10) < 0) {
+    target.value = "1";
+  }
+});

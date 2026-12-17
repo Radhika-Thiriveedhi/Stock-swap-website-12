@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (locField && chip.getAttribute("data-quick-loc")) {
         locField.value = chip.getAttribute("data-quick-loc");
       }
-      form.submit();
+      if (typeof form.requestSubmit === "function") { form.requestSubmit(); } else { form.submit(); }
     });
   });
 });
