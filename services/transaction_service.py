@@ -118,3 +118,15 @@ def advance_transaction_status(
     )
     db.session.commit()
     return transaction
+
+
+
+def summarize_transaction_totals(txns: list) -> dict:
+    """Aggregate completed, in-transit, and confirmed transaction totals."""
+    active = [t for t in txns if t.status in ("confirmed", "in_transit", "completed")]
+    return {
+        "total_records": len(txns),
+        "active_deals": len(active),
+        "total_units": sum(t.final_quantity for t in active),
+        "total_volume": round(sum(t.total_amount for t in active), 2),
+    }
