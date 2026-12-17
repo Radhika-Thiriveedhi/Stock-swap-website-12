@@ -10,7 +10,7 @@ from models.business import Business
 from models.user import User
 from services.notification_service import create_notification, notify_admins
 from utils.helpers import log_activity
-from utils.validators import is_valid_email, is_valid_gst, validate_password
+from utils.validators import is_safe_redirect_url, is_valid_email, is_valid_gst, validate_password
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
@@ -131,7 +131,7 @@ def login():
 
         login_user(user, remember=remember)
         next_url = request.args.get("next")
-        if next_url and next_url.startswith("/"):
+        if is_safe_redirect_url(next_url):
             return redirect(next_url)
         return redirect(url_for("dashboard.home_dashboard"))
 
