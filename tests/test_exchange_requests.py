@@ -31,3 +31,6 @@ def test_buyer_can_submit_exchange_request_and_seller_can_accept(client, seller_
     assert sample_listing.quantity == 60
     assert sample_listing.inventory.reserved_quantity == 40
     assert sample_listing.inventory.available_quantity == 60
+
+def test_transaction_list_redirects_anonymous_client(client):
+    assert client.get('/transactions/').status_code == 302
