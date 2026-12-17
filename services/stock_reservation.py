@@ -84,6 +84,17 @@ def reserve_stock_for_request(
     return inventory
 
 
+def _load_listing_and_inventory(exchange_request: ExchangeRequest):
+    """Fetch paired Listing and Inventory rows for an exchange request, if still present."""
+    listing = db.session.get(Listing, exchange_request.listing_id)
+    if not listing:
+        return None, None
+    inventory = db.session.get(Inventory, listing.inventory_id)
+    if not inventory:
+        return listing, None
+    return listing, inventory
+
+
 def release_stock_reservation(
     exchange_request: ExchangeRequest,
     actor_id: int,
@@ -93,10 +104,7 @@ def release_stock_reservation(
     if not exchange_request.reserved_at:
         return None
 
-    listing = db.session.get(Listing, exchange_request.listing_id)
-    if not listing:
-        return None
-    inventory = db.session.get(Inventory, listing.inventory_id)
+    listing, inventory = _load_listing_and_inventory(exchange_request)
     if not inventory:
         return None
 
@@ -136,10 +144,7 @@ def release_stock_reservation(
 
 def finalize_reserved_stock(exchange_request: ExchangeRequest, actor_id: int) -> Inventory | None:
     """Move reserved stock to completed when physical handover/settlement succeeds."""
-    listing = db.session.get(Listing, exchange_request.listing_id)
-    if not listing:
-        return None
-    inventory = db.session.get(Inventory, listing.inventory_id)
+    listing, inventory = _load_listing_and_inventory(exchange_request)
     if not inventory:
         return None
 
