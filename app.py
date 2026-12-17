@@ -111,3 +111,21 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=True)
+
+
+
+def summarize_marketplace_counts() -> dict[str, int]:
+    """Return high-level database entity totals inside an active Flask app context."""
+    from models.business import Business
+    from models.exchange_request import ExchangeRequest
+    from models.listing import Listing
+    from models.transaction import Transaction
+    from models.user import User
+
+    return {
+        "users": User.query.count(),
+        "businesses": Business.query.count(),
+        "listings": Listing.query.count(),
+        "exchanges": ExchangeRequest.query.count(),
+        "transactions": Transaction.query.count(),
+    }
