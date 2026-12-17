@@ -41,3 +41,11 @@ def test_liquidity_api_endpoints_authenticated(client, sample_listing, buyer_use
     assert lot_res.get_json()["remaining_quantity"] == 100
     sum_res = client.get("/reports/api/liquidity-summary")
     assert sum_res.status_code == 200 and sum_res.get_json()["active_lot_count"] >= 1
+
+
+
+def test_liquidity_apis_require_auth_and_return_404(client, buyer_user):
+    assert client.get("/listings/api/1/liquidity").status_code == 302
+    assert client.get("/reports/api/liquidity-summary").status_code == 302
+    login_as(client, "buyer@xyz.in", "Buyer@123")
+    assert client.get("/listings/api/999999/liquidity").status_code == 404
