@@ -1,0 +1,8 @@
+[project]
+name = "stockswap"
+version = "1.2.0"
+description = "B2B Excess Inventory Exchange & Smart Stock Matching Platform"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
