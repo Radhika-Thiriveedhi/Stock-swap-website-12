@@ -6,7 +6,7 @@ from models.category import Category
 from models.inventory import Inventory
 from models.listing import Listing
 from models.product import Product
-from services.listing_service import create_listing, filter_active_listings, report_listing, update_listing
+from services.listing_service import compute_listing_liquidity, create_listing, filter_active_listings, is_bulk_ready_listing, report_listing, update_listing
 from utils.decorators import business_required, role_required
 from utils.validators import parse_optional_date, parse_optional_float, parse_positive_float, parse_positive_int
 
@@ -271,3 +271,15 @@ def api_filter_listings():
             ],
         }
     )
+
+
+
+@listing_bp.route("/api/<int:listing_id>/liquidity")
+@login_required
+def api_listing_liquidity(listing_id: int):
+    """Return live JSON liquidity ratios and bulk readiness flag for a lot."""
+    lst = db.get_or_404(Listing, listing_id)
+    payload = compute_listing_liquidity(lst)
+    payload["bulk_ready"] = is_bulk_ready_listing(lst)
+    payload["status"] = lst.status
+    return jsonify(payload)
