@@ -93,4 +93,6 @@ def export_csv(report_type: str):
 def api_liquidity_summary():
     """Return marketplace-wide active lot liquidity totals over JSON."""
     lots = Listing.query.filter_by(status="active").all()
-    return jsonify(summarize_marketplace_liquidity(lots))
+    data = summarize_marketplace_liquidity(lots)
+    data["requested_by_role"] = current_user.role
+    return jsonify(data)
