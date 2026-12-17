@@ -25,3 +25,4 @@
 - Verified `test/transactions-unauthorized-403` in `tests/test_exchange_requests.py`.
 - Verified `test/negotiations-missing-request-404` in `tests/test_negotiations.py`.
 - Verified `test/helpers-clamp-lower-bound` in `tests/test_helpers_extended.py`.
+- Verified `test/helpers-truncate-short-strings` in `tests/test_helpers_extended.py`.
