@@ -11,7 +11,7 @@ from models.inventory import Inventory
 from models.listing import Listing, ListingReport
 from models.transaction import Transaction
 from models.user import User
-from utils.helpers import generate_code
+from utils.helpers import generate_code, sanitize_csv_cell
 
 
 def get_platform_overview_metrics() -> dict:
@@ -149,15 +149,15 @@ def export_report_csv(report_type: str, user) -> str:
             for inv in query.all():
                 writer.writerow(
                     [
-                        inv.batch_code,
-                        inv.product.product_name,
-                        inv.product.category.category_name,
-                        inv.business.business_name,
+                        sanitize_csv_cell(inv.batch_code),
+                        sanitize_csv_cell(inv.product.product_name),
+                        sanitize_csv_cell(inv.product.category.category_name),
+                        sanitize_csv_cell(inv.business.business_name),
                         inv.total_quantity,
                         inv.available_quantity,
                         inv.reserved_quantity,
                         inv.completed_quantity,
-                        inv.product.unit,
+                        sanitize_csv_cell(inv.product.unit),
                     ]
                 )
         else:
@@ -172,14 +172,14 @@ def export_report_csv(report_type: str, user) -> str:
             for txn in query.all():
                 writer.writerow(
                     [
-                        txn.transaction_code,
-                        txn.listing.product.product_name if txn.listing and txn.listing.product else "",
-                        txn.seller_business.business_name if txn.seller_business else txn.seller.name,
-                        txn.buyer_business.business_name if txn.buyer_business else txn.buyer.name,
+                        sanitize_csv_cell(txn.transaction_code),
+                        sanitize_csv_cell(txn.listing.product.product_name if txn.listing and txn.listing.product else ""),
+                        sanitize_csv_cell(txn.seller_business.business_name if txn.seller_business else txn.seller.name),
+                        sanitize_csv_cell(txn.buyer_business.business_name if txn.buyer_business else txn.buyer.name),
                         txn.final_quantity,
                         txn.final_price,
                         txn.total_amount,
-                        txn.status,
+                        sanitize_csv_cell(txn.status),
                     ]
                 )
 

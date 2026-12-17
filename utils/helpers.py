@@ -49,3 +49,14 @@ def log_activity(
     if commit:
         db.session.commit()
     return entry
+
+
+
+def sanitize_csv_cell(value) -> str:
+    """Neutralize spreadsheet formula triggers on leading =, +, -, @, tab, or CR."""
+    if value is None:
+        return ""
+    text = str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
