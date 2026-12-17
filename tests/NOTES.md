@@ -1,0 +1,3 @@
+# StockSwap Phase 1 QA Verification Ledger
+
+- Verified `test/demo-seed-and-diagnostics` in `tests/test_demo_seed.py`.
