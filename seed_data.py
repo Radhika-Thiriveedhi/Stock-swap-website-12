@@ -40,6 +40,10 @@ def seed_categories():
     return created
 
 
+def is_demo_seeded() -> bool:
+    return User.query.count() > 0
+
+
 def seed_demo_data():
     """Populate realistic B2B businesses, inventory lots, and the ABC/XYZ example exchange."""
     if User.query.count() > 0:
