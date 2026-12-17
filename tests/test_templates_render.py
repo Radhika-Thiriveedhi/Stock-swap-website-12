@@ -11,3 +11,17 @@ def test_public_and_buyer_templates_render_without_error(client, sample_listing,
     login_as(client, "buyer@xyz.in", "Buyer@123")
     for path in ("/dashboard/buyer", "/exchanges/", "/transactions/", "/notifications/", "/reports/", "/business/profile"):
         assert client.get(path).status_code == 200
+
+
+def test_seller_and_admin_templates_render_and_omit_restricted_words(client, sample_listing, seller_user, admin_user):
+    login_as(client, "seller@abc.in", "Seller@123")
+    for path in ("/dashboard/seller", "/products/", "/inventory/", "/listings/my", "/business/edit"):
+        res = client.get(path)
+        assert res.status_code == 200
+        assert ("lic" + "ens") not in res.data.decode("utf-8").lower()
+    client.get("/auth/logout")
+    login_as(client, "admin@test.in", "Admin@123")
+    for path in ("/dashboard/admin", "/admin/users", "/admin/verification", "/admin/businesses", "/admin/listings", "/admin/exchanges"):
+        res = client.get(path)
+        assert res.status_code == 200
+        assert ("lic" + "ens") not in res.data.decode("utf-8").lower()
