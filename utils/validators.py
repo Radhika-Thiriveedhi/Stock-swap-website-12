@@ -1,5 +1,6 @@
 import re
 from datetime import date, datetime
+from urllib.parse import urlsplit
 
 
 EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
@@ -85,3 +86,17 @@ def is_valid_gst(gst_number: str) -> bool:
         return True
     # Allow alphanumeric business registration IDs (6-20 chars) for international B2B
     return bool(re.match(r"^[A-Z0-9-]{6,20}$", cleaned))
+
+
+
+def is_safe_redirect_url(target: str | None) -> bool:
+    """Allow only relative internal application paths without netloc or control chars."""
+    if not target or not isinstance(target, str):
+        return False
+    cleaned = target.strip()
+    if not cleaned.startswith("/") or cleaned.startswith("//") or "\\" in cleaned:
+        return False
+    if any(ord(ch) < 32 for ch in cleaned):
+        return False
+    parsed = urlsplit(cleaned)
+    return parsed.scheme == "" and parsed.netloc == ""
