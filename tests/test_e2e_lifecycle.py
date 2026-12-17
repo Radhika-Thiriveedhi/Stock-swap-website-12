@@ -34,3 +34,10 @@ def test_e2e_seller_accept_and_buyer_csv_download(client, sample_listing, seller
 
     csv_dl = client.get("/reports/export/transactions")
     assert csv_dl.status_code == 200 and txn.transaction_code.encode() in csv_dl.data
+
+def test_e2e_buyer_cannot_accept_own_request(client, sample_listing, buyer_user):
+    login_as(client, 'buyer@xyz.in', 'Buyer@123')
+    client.post(f'/exchanges/create/{sample_listing.id}', data={'requested_quantity': '10', 'offered_price': '24'})
+    req_obj = ExchangeRequest.query.first()
+    res = client.post(f'/exchanges/{req_obj.id}/accept')
+    assert res.status_code == 403
