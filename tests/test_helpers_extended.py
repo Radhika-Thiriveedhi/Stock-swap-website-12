@@ -50,3 +50,9 @@ def test_clamp_int_handles_none_with_default():
 
 def test_truncate_text_short_limit_returns_cleaned():
     assert truncate_text('hello  world', limit=2) == 'hello world'
+
+def test_format_currency_handles_none_and_decimals():
+    from utils.helpers import format_currency
+
+    assert format_currency(None) == '₹0'
+    assert format_currency(12.5) == '₹12.50'
