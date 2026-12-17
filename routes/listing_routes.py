@@ -281,4 +281,5 @@ def api_listing_liquidity(listing_id: int):
     lst = db.get_or_404(Listing, listing_id)
     payload = compute_listing_liquidity(lst)
     payload["bulk_ready"] = is_bulk_ready_listing(lst)
+    payload["status"] = lst.status
     return jsonify(payload)
