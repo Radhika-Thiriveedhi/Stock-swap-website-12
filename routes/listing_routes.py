@@ -6,7 +6,7 @@ from models.category import Category
 from models.inventory import Inventory
 from models.listing import Listing
 from models.product import Product
-from services.listing_service import create_listing, report_listing, update_listing
+from services.listing_service import create_listing, filter_active_listings, report_listing, update_listing
 from utils.decorators import business_required, role_required
 from utils.validators import parse_optional_date, parse_optional_float, parse_positive_float, parse_positive_int
 
@@ -30,38 +30,14 @@ def listings():
     condition = (request.args.get("condition") or "").strip()
     sort_by = request.args.get("sort") or "newest"
 
-    query = (
-        Listing.query.join(Inventory)
-        .join(Product)
-        .filter(Listing.status == "active", Listing.quantity > 0)
+    all_listings = filter_active_listings(
+        q=q,
+        category_id=category_id,
+        location=location,
+        condition=condition,
+        sort_by=sort_by,
+        include_location_in_q=True,
     )
-    if q:
-        like_term = f"%{q}%"
-        query = query.filter(
-            db.or_(
-                Product.product_name.ilike(like_term),
-                Product.description.ilike(like_term),
-                Product.sku.ilike(like_term),
-                Listing.location.ilike(like_term),
-            )
-        )
-    if category_id:
-        query = query.filter(Product.category_id == category_id)
-    if location:
-        query = query.filter(Listing.location.ilike(f"%{location}%"))
-    if condition:
-        query = query.filter(Listing.condition == condition)
-
-    if sort_by == "price_asc":
-        query = query.order_by(Listing.expected_price.asc())
-    elif sort_by == "price_desc":
-        query = query.order_by(Listing.expected_price.desc())
-    elif sort_by == "quantity_desc":
-        query = query.order_by(Listing.quantity.desc())
-    else:
-        query = query.order_by(Listing.created_at.desc())
-
-    all_listings = query.all()
     categories = Category.query.order_by(Category.category_name.asc()).all()
     return render_template(
         "listings/listings.html",

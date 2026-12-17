@@ -2,6 +2,7 @@ from extensions import db
 from models import utc_now
 from models.inventory import Inventory
 from models.listing import Listing, ListingReport
+from models.product import Product
 from services.notification_service import create_notification, notify_admins
 from utils.helpers import generate_code, log_activity
 
@@ -191,3 +192,49 @@ def resolve_listing_report(
     )
     db.session.commit()
     return report
+
+
+
+def filter_active_listings(
+    q: str = "",
+    category_id: int | None = None,
+    location: str = "",
+    condition: str = "",
+    min_qty: int | None = None,
+    max_price: float | None = None,
+    sort_by: str = "newest",
+    include_location_in_q: bool = True,
+):
+    """Query active marketplace listings with uniform text, category, and bound filters."""
+    query = (
+        Listing.query.join(Inventory)
+        .join(Product)
+        .filter(Listing.status == "active", Listing.quantity > 0)
+    )
+    if q:
+        like_term = f"%{q}%"
+        clauses = [
+            Product.product_name.ilike(like_term),
+            Product.description.ilike(like_term),
+            Product.sku.ilike(like_term),
+        ]
+        if include_location_in_q:
+            clauses.append(Listing.location.ilike(like_term))
+        query = query.filter(db.or_(*clauses))
+    if category_id:
+        query = query.filter(Product.category_id == category_id)
+    if location:
+        query = query.filter(Listing.location.ilike(f"%{location}%"))
+    if condition:
+        query = query.filter(Listing.condition == condition)
+    if min_qty:
+        query = query.filter(Listing.quantity >= min_qty)
+    if max_price:
+        query = query.filter(Listing.expected_price <= max_price)
+
+    order_map = {
+        "price_asc": Listing.expected_price.asc(),
+        "price_desc": Listing.expected_price.desc(),
+        "quantity_desc": Listing.quantity.desc(),
+    }
+    return query.order_by(order_map.get(sort_by, Listing.created_at.desc())).all()
