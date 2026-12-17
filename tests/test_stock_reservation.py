@@ -60,3 +60,8 @@ def test_prevents_double_reservation_and_releases_on_cancel_and_expiry(
     assert sample_listing.inventory.reserved_quantity == 0
     assert sample_listing.inventory.completed_quantity == 30
     assert sample_listing.inventory.available_quantity == 70
+
+def test_release_expired_reservations_returns_zero_when_clean(app):
+    from services.stock_reservation import release_expired_reservations
+
+    assert release_expired_reservations() == 0
