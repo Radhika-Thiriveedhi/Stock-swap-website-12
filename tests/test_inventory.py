@@ -50,3 +50,10 @@ def test_buyer_forbidden_from_inventory_management(client, buyer_user):
 
     login_as(client, 'buyer@xyz.in', 'Buyer@123')
     assert client.get('/inventory/').status_code == 403
+
+def test_seller_inventory_list_renders_with_summary(client, sample_listing, seller_user):
+    from tests.conftest import login_as
+
+    login_as(client, 'seller@abc.in', 'Seller@123')
+    res = client.get('/inventory/')
+    assert res.status_code == 200 and b'LOT-NB-01' in res.data
