@@ -59,3 +59,10 @@ def test_phone_and_price_range_validator_edges():
     assert is_valid_price_range(10, 50) is True
     assert is_valid_price_range(100, 20) is False
     assert is_valid_price_range("abc", 20) is False
+
+
+
+def test_clamp_pagination_limit_boundaries():
+    assert clamp_pagination_limit("500", minimum=1, maximum=100, default=20) == 100
+    assert clamp_pagination_limit("0", minimum=1, maximum=100, default=20) == 1
+    assert clamp_pagination_limit("bad", minimum=1, maximum=100, default=20) == 20
