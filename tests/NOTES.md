@@ -36,3 +36,4 @@
 - Verified `test/listing-details-missing-404` in `tests/test_listings.py`.
 - Verified `test/listing-sort-price-asc` in `tests/test_listings.py`.
 - Verified `test/search-results-filters` in `tests/test_stock_matching.py`.
+- Verified `test/exchange-missing-request-404` in `tests/test_exchange_requests.py`.
