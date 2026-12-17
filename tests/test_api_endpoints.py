@@ -29,3 +29,11 @@ def test_exchange_summary_api_rejects_unrelated_buyer(client, sample_listing, bu
     client.get('/auth/logout')
     login_as(client, 'buyer2@metro.in', 'Buyer@123')
     assert client.get(f'/exchanges/api/{eid}/summary').status_code == 403
+
+def test_notifications_api_summary_reports_unread_counts(client, seller_user):
+    from services.notification_service import create_notification
+
+    create_notification(seller_user.id, 'Alert', 'Stock threshold test', commit=True)
+    login_as(client, 'seller@abc.in', 'Seller@123')
+    res = client.get('/notifications/api/summary')
+    assert res.status_code == 200 and res.get_json()['unread'] >= 1
