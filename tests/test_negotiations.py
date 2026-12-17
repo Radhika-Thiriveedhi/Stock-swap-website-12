@@ -82,3 +82,9 @@ def test_seed_demo_data_populates_reference_workflow(app):
     assert txn.total_amount == 1610.0
     assert txn.listing.quantity == 30
 
+
+def test_negotiation_room_missing_id_returns_404(client, buyer_user):
+    from tests.conftest import login_as
+
+    login_as(client, 'buyer@xyz.in', 'Buyer@123')
+    assert client.get('/negotiations/999999').status_code == 404
