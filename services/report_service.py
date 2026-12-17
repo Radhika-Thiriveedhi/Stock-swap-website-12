@@ -212,3 +212,13 @@ def summarize_marketplace_liquidity(listings: list) -> dict:
         "total_available_units": total_units,
         "total_open_value": total_value,
     }
+
+
+
+def clamp_pagination_limit(limit, minimum: int = 1, maximum: int = 100, default: int = 20) -> int:
+    """Clamp API pagination size cleanly between safe bounds."""
+    try:
+        val = int(limit)
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, min(maximum, val))
