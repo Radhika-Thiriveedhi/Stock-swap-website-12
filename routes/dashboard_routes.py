@@ -1,6 +1,6 @@
 import os
 
-from flask import Blueprint, abort, current_app, redirect, render_template, send_from_directory, url_for
+from flask import Blueprint, abort, current_app, make_response, redirect, render_template, send_from_directory, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -197,7 +197,12 @@ def serve_upload(folder: str, filename: str):
         abort(403)
 
     safe_name = os.path.basename(filename)
-    return send_from_directory(target_dir, safe_name)
+    resp = make_response(send_from_directory(target_dir, safe_name))
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    if folder in ("business_documents", "exchange_documents"):
+        resp.headers["Content-Security-Policy"] = "sandbox"
+        resp.headers["Content-Disposition"] = f'attachment; filename="{safe_name}"'
+    return resp
 
 
 @dashboard_bp.route("/health")
