@@ -33,3 +33,4 @@
 - Verified `test/security-csv-cr-prefix` in `tests/test_security_hardening.py`.
 - Verified `test/admin-toggle-user-active` in `tests/test_auth.py`.
 - Verified `test/admin-verification-requires-admin` in `tests/test_business.py`.
+- Verified `test/listing-details-missing-404` in `tests/test_listings.py`.
