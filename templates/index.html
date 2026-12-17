@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import listing_card %}
 {% block title %}B2B Excess Inventory Exchange{% endblock %}
 
 {% block extra_css %}
@@ -119,41 +120,7 @@
 
   <div class="row g-4">
     {% for lst in featured_listings %}
-      <div class="col-md-6 col-lg-4">
-        <div class="ss-listing-card">
-          <div class="ss-listing-thumb">
-            {% if lst.product.image_path %}
-              <img src="{{ url_for('dashboard.serve_upload', folder='product_images', filename=lst.product.image_path) }}" alt="{{ lst.product.product_name }}">
-            {% else %}
-              <i class="bi {{ lst.product.category.icon_name }} fs-1 text-pine opacity-75"></i>
-            {% endif %}
-            {% if lst.discount_percent > 0 %}
-              <span class="ss-discount-tag">{{ lst.discount_percent }}% below MRP</span>
-            {% endif %}
-          </div>
-          <div class="p-3 d-flex flex-column flex-grow-1">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <span class="small text-muted">{{ lst.product.category.category_name }}</span>
-              {% if lst.business.is_verified %}
-                <span class="ss-badge ss-badge-verified"><i class="bi bi-patch-check-fill"></i> Verified</span>
-              {% endif %}
-            </div>
-            <h5 class="fw-bold mb-1">
-              <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="text-dark">{{ lst.product.product_name }}</a>
-            </h5>
-            <div class="small text-muted mb-3">
-              <i class="bi bi-shop me-1"></i>{{ lst.business.business_name }} · {{ lst.location }}
-            </div>
-            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
-              <div>
-                <div class="ss-price-tag">{{ lst.expected_price|currency }}<span class="fs-6 fw-normal text-muted"> / {{ lst.product.unit }}</span></div>
-                <div class="small text-muted mono-num">{{ lst.quantity }} {{ lst.product.unit }} available</div>
-              </div>
-              <a href="{{ url_for('listing.listing_details', listing_id=lst.id) }}" class="btn btn-primary btn-sm px-3">Inspect Lot</a>
-            </div>
-          </div>
-        </div>
-      </div>
+      {{ listing_card(lst, cta_label='Inspect Lot', show_moq=false, tag_suffix='below MRP', show_pending_badge=false) }}
     {% else %}
       <div class="col-12 text-center py-5">
         <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No listings" width="180" class="mb-3">
