@@ -30,3 +30,11 @@ def test_validators_reject_zero_and_negative_inputs():
     assert parse_positive_float(-1.5)[0] is None
     assert parse_optional_date('2026-99-99')[0] is None
     assert parse_optional_date('')[0] is None
+
+def test_gst_and_email_validation_rules():
+    from utils.validators import is_valid_email, is_valid_gst
+
+    assert is_valid_email('trade@abc.in') is True
+    assert is_valid_email('bad-email') is False
+    assert is_valid_gst('27AABCA4512R1Z8') is True
+    assert is_valid_gst('X') is False
