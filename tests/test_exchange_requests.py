@@ -34,3 +34,9 @@ def test_buyer_can_submit_exchange_request_and_seller_can_accept(client, seller_
 
 def test_transaction_list_redirects_anonymous_client(client):
     assert client.get('/transactions/').status_code == 302
+
+def test_exchange_details_missing_id_returns_404(client, buyer_user):
+    from tests.conftest import login_as
+
+    login_as(client, 'buyer@xyz.in', 'Buyer@123')
+    assert client.get('/exchanges/999999').status_code == 404
