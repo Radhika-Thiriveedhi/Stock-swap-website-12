@@ -47,3 +47,9 @@ def verify_business(
     )
     db.session.commit()
     return business
+
+
+
+def count_verified_businesses() -> int:
+    """Return current count of admin-verified active B2B hubs."""
+    return Business.query.filter_by(verification_status="verified").count()
