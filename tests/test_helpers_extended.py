@@ -47,3 +47,6 @@ def test_config_auditor_flags_dev_secret_outside_testing():
 
 def test_clamp_int_handles_none_with_default():
     assert clamp_int(None, 5, 20, 12) == 12
+
+def test_truncate_text_short_limit_returns_cleaned():
+    assert truncate_text('hello  world', limit=2) == 'hello world'
