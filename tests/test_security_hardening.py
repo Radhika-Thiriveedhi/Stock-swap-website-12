@@ -41,3 +41,7 @@ def test_sanitize_csv_cell_prefixes_dangerous_formulas():
 
 def test_serve_upload_rejects_unknown_folder_with_404(client):
     assert client.get('/uploads/unknown_dir/secret.txt').status_code == 404
+
+def test_private_upload_folders_require_authentication(client):
+    assert client.get('/uploads/business_documents/missing.pdf').status_code == 403
+    assert client.get('/uploads/exchange_documents/missing.pdf').status_code == 403
