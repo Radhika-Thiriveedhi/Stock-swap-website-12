@@ -69,3 +69,11 @@ def test_forgot_password_local_reset_flow(client, buyer_user):
 def test_invalid_login_returns_401(client, seller_user):
     res = client.post('/auth/login', data={'email': 'seller@abc.in', 'password': 'WrongPassword'})
     assert res.status_code == 401
+
+def test_deactivated_user_blocked_with_403(client, app, seller_user):
+    from extensions import db
+
+    seller_user.is_active = False
+    db.session.commit()
+    res = client.post('/auth/login', data={'email': 'seller@abc.in', 'password': 'Seller@123'})
+    assert res.status_code == 403
