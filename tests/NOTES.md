@@ -6,3 +6,4 @@
 - Verified `test/auth-forgot-password-flow` in `tests/test_auth.py`.
 - Verified `test/business-unauthenticated-redirect` in `tests/test_business.py`.
 - Verified `test/business-missing-id-404` in `tests/test_business.py`.
+- Verified `test/products-buyer-forbidden-403` in `tests/test_products.py`.
