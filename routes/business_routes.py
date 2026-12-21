@@ -7,7 +7,7 @@ from models.inventory import Inventory
 from models.listing import Listing
 from services.notification_service import notify_admins
 from utils.file_handler import save_uploaded_file
-from services.verification_service import count_verified_businesses
+from services.verification_service import count_verified_businesses, summarize_verified_hubs_by_type
 from utils.helpers import log_activity
 from utils.validators import is_valid_gst
 
@@ -138,3 +138,14 @@ def business_details(business_id: int):
 def api_verified_business_count():
     """Return total verified suppliers and buyers on StockSwap."""
     return jsonify({"verified_businesses": count_verified_businesses()})
+
+
+
+@business_bp.route("/api/verified-hubs")
+@login_required
+def api_verified_hubs_breakdown():
+    """Return distribution of verified trade hubs grouped by business type and city."""
+    hubs = Business.query.filter_by(verification_status="verified").all()
+    payload = summarize_verified_hubs_by_type(hubs)
+    payload["city_count"] = len(payload["cities"])
+    return jsonify(payload)
