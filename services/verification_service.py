@@ -68,3 +68,9 @@ def summarize_verified_hubs_by_type(businesses: list) -> dict:
             if loc:
                 cities.add(loc)
     return {"verified_count": sum(by_type.values()), "by_type": by_type, "cities": sorted(cities)}
+
+
+
+def is_business_verified_ready(business) -> bool:
+    """Return True when a non-null Business entity holds verified status."""
+    return bool(business is not None and getattr(business, "verification_status", "") == "verified")
