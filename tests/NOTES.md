@@ -44,3 +44,4 @@
 - Verified `test/product-edit-renders-cleanly` in `tests/test_products.py`.
 - Verified `test/e2e-buyer-reject-own-accept-blocked` in `tests/test_e2e_lifecycle.py`.
 - Verified complete pytest suite through `contrib1` liquidity milestone.
+- Verified complete suite through `contrib2` negotiation & hub metrics track.
