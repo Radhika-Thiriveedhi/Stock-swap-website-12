@@ -45,3 +45,4 @@
 - Verified `test/e2e-buyer-reject-own-accept-blocked` in `tests/test_e2e_lifecycle.py`.
 - Verified complete pytest suite through `contrib1` liquidity milestone.
 - Verified complete suite through `contrib2` negotiation & hub metrics track.
+- Completed Day 2 owner verification across all endpoints, macros, and security checks.
