@@ -99,5 +99,8 @@ def safe_percentage(part: float, total: float) -> float:
 
 def format_lot_count_label(count: int) -> str:
     """Format singular/plural lot label safely for clamped non-negative counts."""
-    val = max(0, int(count or 0))
+    try:
+        val = max(0, int(count or 0))
+    except (TypeError, ValueError):
+        val = 0
     return f"{val} lot" if val == 1 else f"{val} lots"
