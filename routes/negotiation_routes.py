@@ -1,10 +1,10 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
 from models.exchange_request import ExchangeRequest
 from models.negotiation import Negotiation
-from services.negotiation_service import accept_offer, decline_offer, submit_counter_offer
+from services.negotiation_service import accept_offer, decline_offer, has_active_counter_offer, submit_counter_offer, summarize_negotiation_history
 from utils.helpers import redirect_transaction_or
 from utils.validators import parse_positive_float, parse_positive_int
 
@@ -103,3 +103,17 @@ def decline_offer_view(offer_id: int):
     except ValueError as exc:
         flash(str(exc), "danger")
     return redirect(url_for("negotiation.negotiation_room", request_id=offer.request_id))
+
+
+
+@negotiation_bp.route("/api/<int:request_id>/metrics")
+@login_required
+def api_negotiation_metrics(request_id: int):
+    """Return authorized JSON negotiation offer counts and price spread metrics."""
+    req = db.get_or_404(ExchangeRequest, request_id)
+    if current_user.id not in (req.buyer_id, req.seller_id) and not current_user.is_admin:
+        abort(403)
+    summary = summarize_negotiation_history(req.negotiations)
+    summary["request_id"] = req.id
+    summary["active_counter"] = has_active_counter_offer(req.negotiations)
+    return jsonify(summary)
