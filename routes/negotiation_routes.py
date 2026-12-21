@@ -116,4 +116,5 @@ def api_negotiation_metrics(request_id: int):
     summary = summarize_negotiation_history(req.negotiations)
     summary["request_id"] = req.id
     summary["active_counter"] = has_active_counter_offer(req.negotiations)
+    summary["status"] = req.status
     return jsonify(summary)
