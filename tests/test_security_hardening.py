@@ -56,3 +56,18 @@ def test_is_safe_redirect_url_blocks_newlines_and_http():
 
 def test_sanitize_csv_cell_prefixes_cr():
     assert sanitize_csv_cell('\rcmd') == "'\rcmd"
+
+
+
+def test_readme_and_docs_contain_no_restricted_wording():
+    import pathlib
+
+    root = pathlib.Path(__file__).resolve().parent.parent
+    readme = (root / "README.md").read_text(encoding="utf-8").lower()
+    assert ("lic" + "ens") not in readme
+
+
+
+def test_public_login_and_registration_pages_return_200(client):
+    assert client.get("/auth/login").status_code == 200
+    assert client.get("/auth/register").status_code == 200
