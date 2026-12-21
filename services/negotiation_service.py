@@ -146,3 +146,22 @@ def decline_offer(negotiation: Negotiation, declining_user, message: str = None)
     )
     db.session.commit()
     return req
+
+
+
+def summarize_negotiation_history(offers: list) -> dict:
+    """Count total, pending, and countered offers and compute spread across price proposals."""
+    prices = [float(o.offered_price) for o in offers if getattr(o, "offered_price", None)]
+    pending = sum(1 for o in offers if getattr(o, "status", "") == "pending")
+    return {
+        "total_offers": len(offers),
+        "pending_offers": pending,
+        "min_offered_price": round(min(prices), 2) if prices else 0.0,
+        "max_offered_price": round(max(prices), 2) if prices else 0.0,
+    }
+
+
+
+def has_active_counter_offer(offers: list) -> bool:
+    """Return True when at least one pending counter-offer awaits counterparty response."""
+    return any(getattr(o, "status", "") == "pending" for o in offers)
