@@ -146,4 +146,6 @@ def api_verified_business_count():
 def api_verified_hubs_breakdown():
     """Return distribution of verified trade hubs grouped by business type and city."""
     hubs = Business.query.filter_by(verification_status="verified").all()
-    return jsonify(summarize_verified_hubs_by_type(hubs))
+    payload = summarize_verified_hubs_by_type(hubs)
+    payload["city_count"] = len(payload["cities"])
+    return jsonify(payload)
