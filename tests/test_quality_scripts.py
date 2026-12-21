@@ -20,3 +20,8 @@ def test_config_audit_flags_disabled_csrf_and_httponly():
 
     issues = audit_environment_config({'TESTING': False, 'SECRET_KEY': 's' * 32, 'WTF_CSRF_ENABLED': False, 'SESSION_COOKIE_HTTPONLY': False})
     assert len(issues) == 2
+
+
+
+def test_day2_verified_hubs_endpoint_smoke_redirect(client):
+    assert client.get("/business/api/verified-hubs").status_code == 302
