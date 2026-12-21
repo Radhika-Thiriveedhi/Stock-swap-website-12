@@ -48,3 +48,18 @@ def test_negotiation_metrics_and_verified_hubs_apis(client, sample_listing, sell
 
     vh_res = client.get("/business/api/verified-hubs")
     assert vh_res.status_code == 200 and vh_res.get_json()["verified_count"] >= 2
+
+
+
+def test_contrib2_apis_enforce_auth_and_party_access(client, sample_listing, buyer_user, second_buyer):
+    assert client.get("/business/api/verified-hubs").status_code == 302
+    assert client.get("/negotiations/api/1/metrics").status_code == 302
+
+    login_as(client, "buyer@xyz.in", "Buyer@123")
+    client.post(f"/exchanges/create/{sample_listing.id}", data={"requested_quantity": "10", "offered_price": "25"})
+    req = ExchangeRequest.query.first()
+    assert client.get("/negotiations/api/999999/metrics").status_code == 404
+    client.get("/auth/logout")
+
+    login_as(client, "buyer2@metro.in", "Buyer@123")
+    assert client.get(f"/negotiations/api/{req.id}/metrics").status_code == 403
