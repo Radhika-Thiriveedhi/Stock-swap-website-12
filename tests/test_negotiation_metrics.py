@@ -74,3 +74,9 @@ def test_empty_hubs_and_empty_offers_return_zero_summaries():
         "max_offered_price": 0.0,
     }
     assert summarize_verified_hubs_by_type([]) == {"verified_count": 0, "by_type": {}, "cities": []}
+
+
+
+def test_negative_lot_count_clamps_to_zero_lots():
+    assert format_lot_count_label(-7) == "0 lots"
+    assert format_lot_count_label(5) == "5 lots"
