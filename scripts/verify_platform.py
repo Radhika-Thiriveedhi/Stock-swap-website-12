@@ -34,6 +34,7 @@ def run_smoke_verification() -> dict[str, int]:
             assert counts["users"] >= 3 and counts["listings"] >= 1
             client = app.test_client()
             assert client.get("/health").status_code == 200
+            assert client.get("/listings/api/filter").status_code in (200, 302)
             db.session.remove()
             db.drop_all()
             return counts
