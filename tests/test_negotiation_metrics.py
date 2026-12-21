@@ -63,3 +63,20 @@ def test_contrib2_apis_enforce_auth_and_party_access(client, sample_listing, buy
 
     login_as(client, "buyer2@metro.in", "Buyer@123")
     assert client.get(f"/negotiations/api/{req.id}/metrics").status_code == 403
+
+
+
+def test_empty_hubs_and_empty_offers_return_zero_summaries():
+    assert summarize_negotiation_history([]) == {
+        "total_offers": 0,
+        "pending_offers": 0,
+        "min_offered_price": 0.0,
+        "max_offered_price": 0.0,
+    }
+    assert summarize_verified_hubs_by_type([]) == {"verified_count": 0, "by_type": {}, "cities": []}
+
+
+
+def test_negative_lot_count_clamps_to_zero_lots():
+    assert format_lot_count_label(-7) == "0 lots"
+    assert format_lot_count_label(5) == "5 lots"
