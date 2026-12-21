@@ -8,3 +8,4 @@ Tracks counter-offer bid velocity, min/max price spread per request, and geograp
 
 ## Formatting Helpers
 - `format_lot_count_label(count)` cleanly formats singular/plural active lot labels without throwing on bad inputs.
+- Safe predicates (`is_business_verified_ready`, `has_active_counter_offer`) handle None and empty inputs cleanly.
