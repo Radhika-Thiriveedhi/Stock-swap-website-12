@@ -6,3 +6,4 @@
 - Added REST summary APIs, offline QA auditors (`scripts/check_quality.py`, `scripts/verify_platform.py`), CI pipeline, and docs.
 - Completed Phase 2 security audit scripts, CI pipeline, documentation, and E2E test suite.
 - Added per-lot liquidity telemetry, macro rollup endpoint, and phone/price bound validators.
+- Added Day 2 negotiation metrics API, verified hub city breakdown, and lot badge helper.
