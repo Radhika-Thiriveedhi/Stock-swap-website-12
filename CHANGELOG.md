@@ -7,3 +7,4 @@
 - Completed Phase 2 security audit scripts, CI pipeline, documentation, and E2E test suite.
 - Added per-lot liquidity telemetry, macro rollup endpoint, and phone/price bound validators.
 - Added Day 2 negotiation metrics API, verified hub city breakdown, and lot badge helper.
+- Finalized Day 2 hardening, API reference sync, deployment checklist, and complete test sweep.

@@ -61,3 +61,4 @@ pytest -v
 - [Security Controls](docs/SECURITY.md)
 - [Testing & QA Manual](docs/TESTING.md)
 - Run `python scripts/check_quality.py` and `python scripts/verify_platform.py` before deploying.
+- [Deployment Hardening Checklist](docs/DEPLOYMENT.md)
