@@ -80,3 +80,8 @@ def test_empty_hubs_and_empty_offers_return_zero_summaries():
 def test_negative_lot_count_clamps_to_zero_lots():
     assert format_lot_count_label(-7) == "0 lots"
     assert format_lot_count_label(5) == "5 lots"
+
+
+
+def test_verified_hub_predicate_handles_none_safely():
+    assert is_business_verified_ready(None) is False
