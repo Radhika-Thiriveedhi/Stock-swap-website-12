@@ -53,3 +53,18 @@ def verify_business(
 def count_verified_businesses() -> int:
     """Return current count of admin-verified active B2B hubs."""
     return Business.query.filter_by(verification_status="verified").count()
+
+
+
+def summarize_verified_hubs_by_type(businesses: list) -> dict:
+    """Group admin-verified trade hubs by business_type and unique city location."""
+    by_type: dict[str, int] = {}
+    cities: set[str] = set()
+    for b in businesses:
+        if getattr(b, "verification_status", "") == "verified":
+            btype = getattr(b, "business_type", None) or "Other"
+            by_type[btype] = by_type.get(btype, 0) + 1
+            loc = (getattr(b, "location", "") or "").strip()
+            if loc:
+                cities.add(loc)
+    return {"verified_count": sum(by_type.values()), "by_type": by_type, "cities": sorted(cities)}
